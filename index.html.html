@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Asimilación Simbionte</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent-color: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #06070b;
+      color: #f8fafc;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    input[type="range"].symbiote-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].symbiote-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent-color);
+      box-shadow: 0 0 14px var(--accent-glow), 0 2px 6px rgba(0, 0, 0, 0.6);
+      cursor: grab;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].symbiote-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].symbiote-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent-color);
+      box-shadow: 0 0 14px var(--accent-glow), 0 2px 6px rgba(0, 0, 0, 0.6);
+      cursor: grab;
+    }
+
+    .glass-panel {
+      background: rgba(13, 16, 26, 0.76);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .card-option {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-option:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .card-option.active {
+      border-color: var(--accent-color);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 22px -4px var(--accent-glow);
+    }
+
+    .tab-pill.active {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.45);
+    }
+
+    .qte-key-btn.target-key {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.22);
+      color: #fef08a;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
+      transform: scale(1.06);
+    }
+
+    .qte-key-btn.hit-flash {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.35);
+      color: #ecfdf5;
+    }
+
+    .qte-key-btn.miss-flash {
+      border-color: #f43f5e;
+      background: rgba(244, 63, 94, 0.35);
+      color: #fff1f2;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-indigo-500/30">
+
+  <!-- Encabezado con las 3 pestañas principales -->
+  <header class="w-full px-4 sm:px-6 pt-4 pb-2 z-20">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-indigo-600/25 border border-indigo-400/35 shadow-lg">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3c-1.1 0-2 .9-2 2 0 .6.3 1.2.7 1.6L8.2 9.1 5.5 7.5 4.5 9.2l3.1 1.9L6 13.5l-3 1.5.9 1.8 2.8-1.4 1.3 2.4-2.3 2.6 1.5 1.3 2.6-2.9c.6.4 1.4.7 2.2.7s1.6-.3 2.2-.7l2.6 2.9 1.5-1.3-2.3-2.6 1.3-2.4 2.8 1.4.9-1.8-3-1.5-1.6-2.4 3.1-1.9-1-1.7-2.7 1.6-2.5-2.5c.4-.4.7-1 .7-1.6 0-1.1-.9-2-2-2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+            SIMULADOR DE ASIMILACIÓN SIMBIONTE
+          </h1>
+          <p class="text-xs text-slate-400">Transformación progresiva, combate en azotea y Quick Time Events</p>
+        </div>
+      </div>
+
+      <!-- Pestañas de los 3 modos -->
+      <div class="flex flex-wrap items-center gap-2">
+        <nav class="inline-flex flex-wrap rounded-2xl p-1 glass-panel border border-white/10" role="tablist" aria-label="Modos de simulación">
+          <button
+            id="tabTransform"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="tab-pill active px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide transition-all cursor-pointer flex items-center gap-1.5"
+          >
+            <span>🧬</span>
+            <span>Modo Transformación</span>
+          </button>
+          <button
+            id="tabBattle"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="tab-pill px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide text-slate-300 hover:text-white transition-all cursor-pointer flex items-center gap-1.5"
+          >
+            <span>⚔️</span>
+            <span>Modo Batalla</span>
+          </button>
+          <button
+            id="tabQte"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="tab-pill px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide text-slate-300 hover:text-white transition-all cursor-pointer flex items-center gap-1.5"
+          >
+            <span>⚡</span>
+            <span>Modo QTE (W/A/S/D)</span>
+          </button>
+        </nav>
+
+        <div class="hidden xl:flex items-center gap-2 px-3.5 py-2 rounded-full glass-panel text-xs font-medium">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse"></span>
+          <span id="header-summary" class="font-bold text-white">Spider-Man → Venom</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor principal -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-3 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+    <!-- Lienzo Canvas -->
+    <section class="lg:col-span-7 xl:col-span-8 relative rounded-3xl overflow-hidden glass-panel min-h-[460px] sm:min-h-[560px] lg:min-h-[640px] flex flex-col justify-between">
+      <canvas id="symbioteCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+      <!-- HUD Superior: PESTAÑA 1 (MODO TRANSFORMACIÓN) -->
+      <div id="transformHud" class="pointer-events-none absolute top-4 left-4 right-4 flex flex-wrap items-start justify-between gap-3">
+        <div class="glass-panel rounded-2xl px-4 py-3 max-w-xs sm:max-w-sm border border-white/10">
+          <div class="flex items-center gap-2 mb-1">
+            <span id="phase-badge" class="inline-block w-2 h-2 rounded-full bg-sky-400"></span>
+            <span class="text-[11px] uppercase tracking-widest font-bold text-slate-400">Estado de Asimilación</span>
+          </div>
+          <div id="phase-title" class="text-base sm:text-lg font-extrabold text-white leading-snug">
+            Contacto inicial
+          </div>
+          <p id="phase-desc" class="text-xs text-slate-300/90 mt-0.5 leading-relaxed">
+            Adhesión celular en el hombro; el huésped conserva su identidad y control.
+          </p>
+        </div>
+
+        <div class="glass-panel rounded-2xl px-4 py-2.5 text-right border border-white/10">
+          <div class="text-[10px] uppercase tracking-widest font-bold text-slate-400">Dominio Simbionte</div>
+          <div class="flex items-baseline justify-end gap-0.5">
+            <span id="hud-percent" class="text-3xl sm:text-4xl font-black tracking-tight tabular-nums text-white">0.0</span>
+            <span class="text-base sm:text-lg font-bold text-slate-400">%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HUD Superior: PESTAÑAS 2 Y 3 (ESCENARIO DE BATALLA / QTE) -->
+      <div id="arenaHud" class="hidden pointer-events-none absolute top-3 left-3 right-3 flex flex-col gap-2">
+        <div class="grid grid-cols-11 gap-2 items-center">
+          <!-- Luchador 1 -->
+          <div id="hudF1Card" class="col-span-5 glass-panel rounded-2xl p-2.5 sm:p-3 border border-white/10 transition-all">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="b1-name" class="text-xs sm:text-sm font-extrabold text-white truncate">Miles Morales</span>
+                <span id="b1-ctrl-badge" class="hidden text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 shrink-0">TÚ</span>
+              </div>
+              <span id="b1-sym-tag" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 shrink-0">Anti-Venom</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-black/60 overflow-hidden border border-white/10">
+              <div id="b1-hp-bar" class="h-full rounded-full transition-all duration-100" style="width: 100%;"></div>
+            </div>
+            <div class="flex items-center justify-between mt-1.5 text-[10px] text-slate-300">
+              <span>Simbionte</span>
+              <span id="b1-sym-pct" class="font-bold tabular-nums">0%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-black/50 overflow-hidden mt-0.5">
+              <div id="b1-sym-bar" class="h-full transition-all duration-100" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- VS -->
+          <div class="col-span-1 flex flex-col items-center justify-center">
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full glass-panel border border-white/20 flex items-center justify-center font-black text-xs sm:text-sm text-amber-400 shadow-lg">
+              VS
+            </div>
+          </div>
+
+          <!-- Luchador 2 -->
+          <div id="hudF2Card" class="col-span-5 glass-panel rounded-2xl p-2.5 sm:p-3 border border-white/10 text-right transition-all">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span id="b2-sym-tag" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200 shrink-0">Carnage</span>
+              <div class="flex items-center gap-1.5 min-w-0 justify-end">
+                <span id="b2-ctrl-badge" class="hidden text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 shrink-0">TÚ</span>
+                <span id="b2-name" class="text-xs sm:text-sm font-extrabold text-white truncate">Spider-Man</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-black/60 overflow-hidden border border-white/10 flex justify-end">
+              <div id="b2-hp-bar" class="h-full rounded-full transition-all duration-100" style="width: 100%;"></div>
+            </div>
+            <div class="flex items-center justify-between mt-1.5 text-[10px] text-slate-300">
+              <span id="b2-sym-pct" class="font-bold tabular-nums">0%</span>
+              <span>Simbionte</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-black/50 overflow-hidden mt-0.5 flex justify-end">
+              <div id="b2-sym-bar" class="h-full transition-all duration-100" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner de fase -->
+        <div class="self-center glass-panel rounded-full px-4 py-1.5 border border-white/15 flex items-center gap-2 shadow-xl">
+          <span id="arena-phase-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="arena-phase-label" class="text-xs font-bold tracking-wide text-white">
+            Listos en la azotea
+          </span>
+        </div>
+      </div>
+
+      <!-- Prompt Interactivo de QTE en el Canvas -->
+      <div id="qteCanvasPrompt" class="hidden pointer-events-none absolute inset-x-0 top-28 flex flex-col items-center justify-center z-10">
+        <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="rgba(9, 12, 22, 0.85)" stroke="rgba(255,255,255,0.14)" stroke-width="8" />
+            <circle
+              id="qteRingProgress"
+              cx="50"
+              cy="50"
+              r="42"
+              fill="none"
+              stroke="#fbbf24"
+              stroke-width="8"
+              stroke-linecap="round"
+              stroke-dasharray="263.89"
+              stroke-dashoffset="0"
+            />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="qtePromptKey" class="text-3xl sm:text-4xl font-black text-white drop-shadow">W</span>
+            <span id="qtePromptRound" class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Ronda 1/6</span>
+          </div>
+        </div>
+        <div id="qtePromptFeedback" class="mt-2 px-3.5 py-1 rounded-full glass-panel border border-amber-400/40 text-xs font-extrabold text-amber-200 shadow-lg">
+          ¡Pulsa W o toca el botón!
+        </div>
+      </div>
+
+      <!-- Overlay Final (Ganador revelado o Derrota en evento QTE) -->
+      <div id="resultOverlay" class="hidden absolute inset-0 z-20 flex items-end sm:items-center justify-center p-4 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none">
+        <div class="pointer-events-auto animate-pop-in glass-panel rounded-3xl p-5 sm:p-6 max-w-md w-full border border-white/20 text-center shadow-2xl">
+          <div id="resultBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold uppercase tracking-widest mb-2">
+            <span>🏆</span>
+            <span id="resultBadgeText">Identidad Revelada</span>
+          </div>
+          <h3 id="resultHeadline" class="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight">
+            ¡GANADOR: MILES MORALES!
+          </h3>
+          <p id="resultSubtext" class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+            Descripción del resultado.
+          </p>
+
+          <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              id="retryActionBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white shadow-lg transition-all active:scale-95 cursor-pointer"
+              style="background: linear-gradient(135deg, #4f46e5, #7c3aed);"
+            >
+              Reintentar
+            </button>
+            <button
+              id="closeResultBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-slate-200 bg-white/10 hover:bg-white/15 border border-white/10 transition-all cursor-pointer"
+            >
+              Ver Escenario
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra inferior de progreso -->
+      <div class="pointer-events-none absolute bottom-0 left-0 right-0 h-1.5 bg-white/5">
+        <div id="canvas-progress-bar" class="h-full w-0 transition-all duration-75" style="background: linear-gradient(90deg, #38bdf8, #818cf8);"></div>
+      </div>
+    </section>
+
+    <!-- Panel Lateral Derecho de Controles -->
+    <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4 justify-between">
+
+      <!-- ===================================================================== -->
+      <!-- CONTROLES PESTAÑA 1: MODO TRANSFORMACIÓN                              -->
+      <!-- ===================================================================== -->
+      <div id="transformControls" class="flex flex-col gap-4">
+        <div class="glass-panel rounded-3xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <label for="assimilationSlider" class="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+              Dominio del Simbionte
+            </label>
+            <span id="slider-readout" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10 text-white tabular-nums">
+              0.0%
+            </span>
+          </div>
+
+          <div class="relative py-1">
+            <input
+              id="assimilationSlider"
+              type="range"
+              min="0"
+              max="100"
+              step="0.1"
+              value="0"
+              class="symbiote-slider"
+              aria-label="Porcentaje de dominio del simbionte"
+            />
+            <div class="flex justify-between text-[10px] font-semibold text-slate-500 mt-1.5 px-0.5">
+              <span>0%</span>
+              <span>25%</span>
+              <span>50%</span>
+              <span>75%</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <button
+              id="playPauseBtn"
+              type="button"
+              class="col-span-2 py-3 px-4 rounded-2xl font-bold text-sm text-white flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98] cursor-pointer"
+              style="background: linear-gradient(135deg, #4f46e5, #7c3aed);"
+            >
+              <svg id="icon-play" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="icon-pause" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span id="playPauseText">Reproducir</span>
+            </button>
+
+            <button
+              id="resetBtn"
+              type="button"
+              class="py-3 px-3 rounded-2xl font-semibold text-xs sm:text-sm text-slate-200 bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer"
+            >
+              <span>↺</span>
+              <span>Reiniciar</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+            <span class="text-xs font-semibold text-slate-400">Velocidad:</span>
+            <div class="inline-flex rounded-xl bg-black/40 p-1 border border-white/10">
+              <button type="button" data-speed="slow" class="speed-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all cursor-pointer">Lenta</button>
+              <button type="button" data-speed="normal" class="speed-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white/15 text-white shadow transition-all cursor-pointer">Normal</button>
+              <button type="button" data-speed="fast" class="speed-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all cursor-pointer">Rápida</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selector Personaje Base -->
+        <div class="glass-panel rounded-3xl p-5 flex flex-col gap-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+            1. Personaje Base
+          </h2>
+          <div class="grid grid-cols-2 gap-3" id="hostSelector">
+            <button
+              type="button"
+              data-host="classic"
+              class="host-card card-option active rounded-2xl p-3.5 text-left border border-white/10 bg-white/[0.03] flex flex-col gap-2 cursor-pointer"
+            >
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-inner" style="background: linear-gradient(135deg, #dc2626 55%, #1d4ed8 55%);">
+                <div class="w-4 h-2.5 bg-white rounded-full border-2 border-slate-950 -rotate-12"></div>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-white leading-tight">Spider-Man (Clásico)</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Rojo, azul y telarañas</div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              data-host="miles"
+              class="host-card card-option rounded-2xl p-3.5 text-left border border-white/10 bg-white/[0.03] flex flex-col gap-2 cursor-pointer"
+            >
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-inner" style="background: linear-gradient(135deg, #111827 62%, #e11d48 62%);">
+                <div class="w-4 h-2.5 bg-white rounded-full border-2 border-rose-600 -rotate-12"></div>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-white leading-tight">Miles Morales</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Negro y detalles rojos</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Selector Simbionte -->
+        <div class="glass-panel rounded-3xl p-5 flex flex-col gap-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+            2. Simbionte / Transformación Final
+          </h2>
+          <div class="grid grid-cols-1 gap-2.5" id="symbioteSelector">
+            <button
+              type="button"
+              data-symbiote="venom"
+              class="symbiote-card card-option active rounded-2xl p-3 text-left border border-white/10 bg-white/[0.03] flex items-center gap-3 cursor-pointer"
+            >
+              <div class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center border border-indigo-400/30" style="background: radial-gradient(circle at 30% 30%, #312e81, #050508 75%);">
+                <div class="w-5 h-2 bg-white rounded-tl-full rounded-br-full -rotate-12"></div>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-white">Venom</div>
+                <p class="text-[11px] text-slate-400 truncate">Masa negra brillante, colmillos y lengua animada</p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              data-symbiote="antivenom"
+              class="symbiote-card card-option rounded-2xl p-3 text-left border border-white/10 bg-white/[0.03] flex items-center gap-3 cursor-pointer"
+            >
+              <div class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center border border-sky-200/40" style="background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1 65%, #334155 100%);">
+                <div class="w-5 h-2 bg-slate-950 rounded-tl-full rounded-br-full -rotate-12"></div>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-white">Anti-Venom</div>
+                <p class="text-[11px] text-slate-400 truncate">Blanco/plateado luminoso, zarcillos energéticos y colmillos</p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              data-symbiote="carnage"
+              class="symbiote-card card-option rounded-2xl p-3 text-left border border-white/10 bg-white/[0.03] flex items-center gap-3 cursor-pointer"
+            >
+              <div class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center border border-rose-500/40" style="background: radial-gradient(circle at 30% 30%, #ef4444, #7f1d1d 65%, #090305 100%);">
+                <div class="w-5 h-2 bg-white rounded-tl-full rounded-br-full -rotate-12"></div>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-white">Carnage</div>
+                <p class="text-[11px] text-slate-400 truncate">Rojo carmesí, vetas/zarcillos afilados y fauces con colmillos</p>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- CONTROLES COMPARTIDOS DE COMBATE (PESTAÑA 2 BATALLA & PESTAÑA 3 QTE)  -->
+      <!-- ===================================================================== -->
+      <div id="sharedCombatControls" class="hidden flex flex-col gap-3.5">
+
+        <!-- Panel específico de Modo Batalla (Pestaña 2) -->
+        <div id="battleSpecificBox" class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Batalla Automática</span>
+            <span id="battlePhaseBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10 text-amber-300">Fase 0 / 4</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              id="battleStartBtn"
+              type="button"
+              class="col-span-2 py-3 px-4 rounded-2xl font-extrabold text-sm text-white flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98] cursor-pointer"
+              style="background: linear-gradient(135deg, #e11d48, #7c3aed);"
+            >
+              <span>⚔️</span>
+              <span id="battleStartLabel">Iniciar Batalla</span>
+            </button>
+            <button
+              id="battleResetBtn"
+              type="button"
+              class="py-3 px-3 rounded-2xl font-semibold text-xs text-slate-200 bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer"
+            >
+              ↺ Reiniciar
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+            <span class="text-xs font-semibold text-slate-400">Desenlace:</span>
+            <div class="inline-flex rounded-xl bg-black/40 p-1 border border-white/10">
+              <button type="button" data-outcome="random" class="outcome-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white/15 text-white cursor-pointer">Aleatorio</button>
+              <button type="button" data-outcome="f1" class="outcome-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer">Gana L1</button>
+              <button type="button" data-outcome="f2" class="outcome-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer">Gana L2</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel específico de Modo QTE (Pestaña 3) -->
+        <div id="qteSpecificBox" class="hidden glass-panel rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Quick Time Events (W/A/S/D)</span>
+            <span id="qteRoundBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10 text-amber-300 tabular-nums">Ronda 0 / 6</span>
+          </div>
+
+          <!-- Elegir a qué personaje controlar -->
+          <div>
+            <span class="block text-[10px] font-bold uppercase text-slate-400 mb-1.5">Personaje bajo tu control</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                id="ctrlF1Btn"
+                type="button"
+                class="py-2 px-3 rounded-xl text-xs font-extrabold border border-amber-400 bg-amber-400/20 text-amber-200 transition-all cursor-pointer truncate"
+              >
+                Controlo a Luchador 1
+              </button>
+              <button
+                id="ctrlF2Btn"
+                type="button"
+                class="py-2 px-3 rounded-xl text-xs font-extrabold border border-white/10 bg-white/5 text-slate-300 hover:text-white transition-all cursor-pointer truncate"
+              >
+                Controlo a Luchador 2
+              </button>
+            </div>
+          </div>
+
+          <!-- Dificultad -->
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-400">Dificultad:</span>
+            <div class="inline-flex rounded-xl bg-black/40 p-1 border border-white/10">
+              <button type="button" data-diff="easy" class="diff-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer">Fácil</button>
+              <button type="button" data-diff="normal" class="diff-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white/15 text-white cursor-pointer">Normal</button>
+              <button type="button" data-diff="hard" class="diff-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer">Difícil</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              id="qteStartBtn"
+              type="button"
+              class="col-span-2 py-3 px-4 rounded-2xl font-extrabold text-sm text-slate-950 flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98] cursor-pointer"
+              style="background: linear-gradient(135deg, #fbbf24, #f59e0b);"
+            >
+              <span>⚡</span>
+              <span id="qteStartLabel">Iniciar QTE</span>
+            </button>
+            <button
+              id="qteResetBtn"
+              type="button"
+              class="py-3 px-3 rounded-2xl font-semibold text-xs text-slate-200 bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer"
+            >
+              ↺ Reiniciar
+            </button>
+          </div>
+
+          <!-- Pad interactivo W A S D en pantalla (clic o toque) -->
+          <div class="pt-1 border-t border-white/10 flex flex-col items-center gap-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Teclado W/A/S/D o Toca aquí</span>
+            <button
+              type="button"
+              data-qte-key="W"
+              class="qte-key-btn w-12 h-11 rounded-xl border border-white/15 bg-white/5 font-black text-sm text-white flex items-center justify-center transition-all cursor-pointer select-none"
+            >
+              W
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                data-qte-key="A"
+                class="qte-key-btn w-12 h-11 rounded-xl border border-white/15 bg-white/5 font-black text-sm text-white flex items-center justify-center transition-all cursor-pointer select-none"
+              >
+                A
+              </button>
+              <button
+                type="button"
+                data-qte-key="S"
+                class="qte-key-btn w-12 h-11 rounded-xl border border-white/15 bg-white/5 font-black text-sm text-white flex items-center justify-center transition-all cursor-pointer select-none"
+              >
+                S
+              </button>
+              <button
+                type="button"
+                data-qte-key="D"
+                class="qte-key-btn w-12 h-11 rounded-xl border border-white/15 bg-white/5 font-black text-sm text-white flex items-center justify-center transition-all cursor-pointer select-none"
+              >
+                D
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Configuración Luchador 1 -->
+        <div class="glass-panel rounded-3xl p-4 flex flex-col gap-2 border-l-4 border-l-sky-400">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Luchador 1 (Izquierda)</h3>
+            <span id="f1Badge" class="text-[11px] font-bold text-slate-300">Miles + Anti-Venom</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="f1HostSelect" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Personaje</label>
+              <select id="f1HostSelect" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-2.5 py-2 text-xs font-bold text-white cursor-pointer">
+                <option value="miles" selected>Miles Morales</option>
+                <option value="classic">Spider-Man (Clásico)</option>
+              </select>
+            </div>
+            <div>
+              <label for="f1SymSelect" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Simbionte</label>
+              <select id="f1SymSelect" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-2.5 py-2 text-xs font-bold text-white cursor-pointer">
+                <option value="antivenom" selected>Anti-Venom</option>
+                <option value="venom">Venom</option>
+                <option value="carnage">Carnage</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Configuración Luchador 2 -->
+        <div class="glass-panel rounded-3xl p-4 flex flex-col gap-2 border-l-4 border-l-rose-500">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-300">Luchador 2 (Derecha)</h3>
+            <span id="f2Badge" class="text-[11px] font-bold text-slate-300">Spider-Man + Carnage</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="f2HostSelect" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Personaje</label>
+              <select id="f2HostSelect" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-2.5 py-2 text-xs font-bold text-white cursor-pointer">
+                <option value="classic" selected>Spider-Man (Clásico)</option>
+                <option value="miles">Miles Morales</option>
+              </select>
+            </div>
+            <div>
+              <label for="f2SymSelect" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Simbionte</label>
+              <select id="f2SymSelect" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-2.5 py-2 text-xs font-bold text-white cursor-pointer">
+                <option value="carnage" selected>Carnage</option>
+                <option value="venom">Venom</option>
+                <option value="antivenom">Anti-Venom</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón rápido Miles (Anti-Venom) vs Peter (Carnage) -->
+        <button
+          id="quickMatchupBtn"
+          type="button"
+          class="glass-panel hover:bg-white/10 rounded-2xl p-3 text-left border border-white/10 flex items-center justify-between transition-all cursor-pointer"
+        >
+          <div>
+            <div class="text-[11px] font-extrabold text-amber-300 uppercase tracking-wide">⚡ Enfrentamiento Clave</div>
+            <div class="text-xs text-slate-300">Miles Morales (Anti-Venom) vs Spider-Man (Carnage)</div>
+          </div>
+          <span class="text-xs font-bold text-white bg-white/10 px-2.5 py-1 rounded-lg">Cargar</span>
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. DATOS DE HUÉSPEDES Y SIMBIONTES
+      // =========================================================================
+      const HOSTS = {
+        classic: {
+          id: 'classic',
+          name: 'Spider-Man',
+          revealName: 'SPIDER-MAN',
+          fullName: 'Spider-Man (Clásico)',
+          primary: '#d91e2a',
+          primaryDark: '#8b0f18',
+          primaryLight: '#ff4754',
+          secondary: '#123a85',
+          secondaryDark: '#091e47',
+          webColor: 'rgba(12, 14, 22, 0.72)',
+          lensRim: '#0f131f',
+          lensFill: '#f8fafc',
+          emblemColor: '#0c0e14'
+        },
+        miles: {
+          id: 'miles',
+          name: 'Miles Morales',
+          revealName: 'MILES MORALES',
+          fullName: 'Miles Morales',
+          primary: '#141720',
+          primaryDark: '#090b10',
+          primaryLight: '#282e3e',
+          secondary: '#10131b',
+          secondaryDark: '#07090d',
+          accentRed: '#e11d48',
+          webColor: 'rgba(225, 29, 72, 0.65)',
+          lensRim: '#e11d48',
+          lensFill: '#f8fafc',
+          emblemColor: '#e11d48'
+        }
+      };
+
+      const SYMBIOTES = {
+        venom: {
+          id: 'venom',
+          name: 'Venom',
+          accentHex: '#6366f1',
+          accentGlow: 'rgba(99, 102, 241, 0.45)',
+          bgGradient: ['#060812', '#0f1329', '#1b1638'],
+          auraColor: 'rgba(79, 70, 229, 0.25)',
+          bodyBase: '#07080d',
+          bodyMid: '#121526',
+          bodyHighlight: '#3b4275',
+          rimLight: '#6366f1',
+          veinColor: '#1e2442',
+          eyeFill: '#ffffff',
+          eyeGlow: 'rgba(255, 255, 255, 0.65)',
+          eyeOutline: '#000000',
+          emblemColor: '#f8fafc',
+          mouthInterior: '#2b0610',
+          gumColor: '#6e1426',
+          toothColor: '#f8fafc',
+          tongueColor: '#d92648',
+          tongueHighlight: '#ff758f',
+          hasTongue: true,
+          tendrilStyle: 'viscous',
+          particleColor: 'rgba(99, 102, 241, 0.85)',
+          muscleGain: 1.0
+        },
+        antivenom: {
+          id: 'antivenom',
+          name: 'Anti-Venom',
+          accentHex: '#38bdf8',
+          accentGlow: 'rgba(56, 189, 248, 0.45)',
+          bgGradient: ['#070b12', '#101b29', '#1e2f42'],
+          auraColor: 'rgba(186, 230, 253, 0.28)',
+          bodyBase: '#e2e8f0',
+          bodyMid: '#ffffff',
+          bodyHighlight: '#f8fafc',
+          rimLight: '#7dd3fc',
+          veinColor: '#94a3b8',
+          eyeFill: '#ffffff',
+          eyeGlow: 'rgba(125, 211, 252, 0.9)',
+          eyeOutline: '#06080f',
+          emblemColor: '#090d16',
+          mouthInterior: '#090d16',
+          gumColor: '#1e293b',
+          toothColor: '#ffffff',
+          tongueColor: '#38bdf8',
+          tongueHighlight: '#e0f2fe',
+          hasTongue: false,
+          tendrilStyle: 'energetic',
+          particleColor: 'rgba(186, 230, 253, 0.95)',
+          muscleGain: 1.05
+        },
+        carnage: {
+          id: 'carnage',
+          name: 'Carnage',
+          accentHex: '#f43f5e',
+          accentGlow: 'rgba(244, 63, 94, 0.5)',
+          bgGradient: ['#0c0406', '#1f070c', '#360912'],
+          auraColor: 'rgba(225, 29, 72, 0.30)',
+          bodyBase: '#880818',
+          bodyMid: '#c81028',
+          bodyHighlight: '#ff3b54',
+          rimLight: '#fb7185',
+          veinColor: '#090305',
+          eyeFill: '#ffffff',
+          eyeGlow: 'rgba(254, 202, 202, 0.8)',
+          eyeOutline: '#090305',
+          emblemColor: '#090305',
+          mouthInterior: '#1a0206',
+          gumColor: '#4c0512',
+          toothColor: '#f1f5f9',
+          tongueColor: '#9f1239',
+          tongueHighlight: '#fb7185',
+          hasTongue: true,
+          tendrilStyle: 'bladed',
+          particleColor: 'rgba(244, 63, 94, 0.9)',
+          muscleGain: 0.92
+        }
+      };
+
+      const SPEEDS = { slow: 6.5, normal: 14.0, fast: 28.0 };
+      const QTE_KEYS = ['W', 'A', 'S', 'D'];
+      const QTE_TOTAL_ROUNDS = 6;
+      const QTE_DIFFICULTY = {
+        easy: { duration: 2.15, minDuration: 1.55, dmg: 22 },
+        normal: { duration: 1.55, minDuration: 1.05, dmg: 25 },
+        hard: { duration: 1.05, minDuration: 0.72, dmg: 30 }
+      };
+
+      // =========================================================================
+      // 2. ESTADO GLOBAL DE LA APLICACIÓN
+      // =========================================================================
+      const state = {
+        tab: 'transform', // 'transform' | 'battle' | 'qte'
+        host: 'classic',
+        symbiote: 'venom',
+        progress: 0,
+        isPlaying: false,
+        speed: 'normal',
+        time: 0,
+        lastTimestamp: 0,
+        pointerX: 0,
+        pointerY: 0,
+
+        f1Host: 'miles',
+        f1Sym: 'antivenom',
+        f2Host: 'classic',
+        f2Sym: 'carnage',
+
+        battle: {
+          outcomePref: 'random',
+          winner: 'f1',
+          isRunning: false,
+          elapsed: 0,
+          shake: 0,
+          flash: 0,
+          lightningAlpha: 0,
+          nextLightning: 2.4,
+          lastHitStep: -1,
+          overlayShown: false
+        },
+
+        qte: {
+          controlledFighter: 'f1', // 'f1' | 'f2'
+          difficulty: 'normal',
+          phase: 'idle', // 'idle' | 'transform' | 'prompt' | 'hitAnim' | 'failAnim' | 'victoryRetract' | 'lost' | 'won'
+          phaseTimer: 0,
+          round: 0,
+          targetKey: 'W',
+          promptElapsed: 0,
+          promptLimit: 1.55,
+          f1Hp: 100,
+          f2Hp: 100,
+          f1Sym: 0,
+          f2Sym: 0,
+          shake: 0,
+          flash: 0,
+          lightningAlpha: 0,
+          nextLightning: 2.8,
+          overlayShown: false
+        }
+      };
+
+      const vfx = {
+        shockwaves: [],
+        sparks: [],
+        rain: [],
+        buildings: []
+      };
+
+      const particles = [];
+
+      // DOM
+      const canvas = document.getElementById('symbioteCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const tabTransform = document.getElementById('tabTransform');
+      const tabBattle = document.getElementById('tabBattle');
+      const tabQte = document.getElementById('tabQte');
+
+      const transformHud = document.getElementById('transformHud');
+      const arenaHud = document.getElementById('arenaHud');
+      const transformControls = document.getElementById('transformControls');
+      const sharedCombatControls = document.getElementById('sharedCombatControls');
+      const battleSpecificBox = document.getElementById('battleSpecificBox');
+      const qteSpecificBox = document.getElementById('qteSpecificBox');
+
+      const slider = document.getElementById('assimilationSlider');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playPauseText = document.getElementById('playPauseText');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const resetBtn = document.getElementById('resetBtn');
+      const hudPercent = document.getElementById('hud-percent');
+      const sliderReadout = document.getElementById('slider-readout');
+      const phaseTitle = document.getElementById('phase-title');
+      const phaseDesc = document.getElementById('phase-desc');
+      const phaseBadge = document.getElementById('phase-badge');
+      const headerSummary = document.getElementById('header-summary');
+      const canvasProgressBar = document.getElementById('canvas-progress-bar');
+
+      const b1Name = document.getElementById('b1-name');
+      const b1SymTag = document.getElementById('b1-sym-tag');
+      const b1HpBar = document.getElementById('b1-hp-bar');
+      const b1SymPct = document.getElementById('b1-sym-pct');
+      const b1SymBar = document.getElementById('b1-sym-bar');
+      const b1CtrlBadge = document.getElementById('b1-ctrl-badge');
+
+      const b2Name = document.getElementById('b2-name');
+      const b2SymTag = document.getElementById('b2-sym-tag');
+      const b2HpBar = document.getElementById('b2-hp-bar');
+      const b2SymPct = document.getElementById('b2-sym-pct');
+      const b2SymBar = document.getElementById('b2-sym-bar');
+      const b2CtrlBadge = document.getElementById('b2-ctrl-badge');
+
+      const arenaPhaseLabel = document.getElementById('arena-phase-label');
+      const arenaPhaseDot = document.getElementById('arena-phase-dot');
+      const battlePhaseBadge = document.getElementById('battlePhaseBadge');
+      const battleStartBtn = document.getElementById('battleStartBtn');
+      const battleStartLabel = document.getElementById('battleStartLabel');
+      const battleResetBtn = document.getElementById('battleResetBtn');
+
+      const qteRoundBadge = document.getElementById('qteRoundBadge');
+      const ctrlF1Btn = document.getElementById('ctrlF1Btn');
+      const ctrlF2Btn = document.getElementById('ctrlF2Btn');
+      const qteStartBtn = document.getElementById('qteStartBtn');
+      const qteStartLabel = document.getElementById('qteStartLabel');
+      const qteResetBtn = document.getElementById('qteResetBtn');
+      const qteCanvasPrompt = document.getElementById('qteCanvasPrompt');
+      const qteRingProgress = document.getElementById('qteRingProgress');
+      const qtePromptKey = document.getElementById('qtePromptKey');
+      const qtePromptRound = document.getElementById('qtePromptRound');
+      const qtePromptFeedback = document.getElementById('qtePromptFeedback');
+
+      const f1HostSelect = document.getElementById('f1HostSelect');
+      const f1SymSelect = document.getElementById('f1SymSelect');
+      const f2HostSelect = document.getElementById('f2HostSelect');
+      const f2SymSelect = document.getElementById('f2SymSelect');
+      const f1Badge = document.getElementById('f1Badge');
+      const f2Badge = document.getElementById('f2Badge');
+      const quickMatchupBtn = document.getElementById('quickMatchupBtn');
+
+      const resultOverlay = document.getElementById('resultOverlay');
+      const resultBadgeText = document.getElementById('resultBadgeText');
+      const resultHeadline = document.getElementById('resultHeadline');
+      const resultSubtext = document.getElementById('resultSubtext');
+      const retryActionBtn = document.getElementById('retryActionBtn');
+      const closeResultBtn = document.getElementById('closeResultBtn');
+
+      // =========================================================================
+      // 3. UTILIDADES Y PREPARACIÓN VISUAL
+      // =========================================================================
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+      function smoothstep(e0, e1, x) {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function initParticles() {
+        particles.length = 0;
+        for (let i = 0; i < 55; i++) {
+          particles.push({
+            angle: Math.random() * Math.PI * 2,
+            radiusFactor: 0.25 + Math.random() * 0.75,
+            size: 1.5 + Math.random() * 3.5,
+            speed: 0.2 + Math.random() * 0.65,
+            offset: Math.random() * 100
+          });
+        }
+      }
+
+      function initArena() {
+        vfx.buildings = [];
+        const count = 22;
+        for (let i = 0; i < count; i++) {
+          const w = 0.04 + Math.random() * 0.065;
+          const h = 0.22 + Math.random() * 0.42;
+          const x = (i / count) - 0.02 + (Math.random() - 0.5) * 0.02;
+          const windows = [];
+          const cols = 3 + Math.floor(Math.random() * 3);
+          const rows = 6 + Math.floor(Math.random() * 10);
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (Math.random() > 0.48) {
+                windows.push({
+                  rx: (c + 0.3) / cols,
+                  ry: (r + 0.3) / rows,
+                  warm: Math.random() > 0.35
+                });
+              }
+            }
+          }
+          vfx.buildings.push({ x, w, h, windows, spire: Math.random() > 0.7 });
+        }
+
+        vfx.rain = [];
+        for (let i = 0; i < 95; i++) {
+          vfx.rain.push({
+            x: Math.random(),
+            y: Math.random(),
+            len: 10 + Math.random() * 14,
+            speed: 0.75 + Math.random() * 0.65
+          });
+        }
+      }
+
+      function spawnImpact(x, y, c1, c2, power = 1) {
+        vfx.shockwaves.push({
+          x,
+          y,
+          radius: 10,
+          maxRadius: 85 + power * 70,
+          alpha: 0.95,
+          color: c1,
+          lineWidth: 4 + power * 3
+        });
+        const count = Math.floor(16 + power * 18);
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (90 + Math.random() * 240) * (0.7 + power * 0.5);
+          vfx.sparks.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            life: 0.35 + Math.random() * 0.4,
+            maxLife: 0.75,
+            size: 2 + Math.random() * 3.5,
+            color: i % 2 === 0 ? c1 : c2
+          });
+        }
+      }
+
+      function getPhaseInfo(p) {
+        if (p <= 15) return { title: 'Contacto inicial', desc: 'Adhesión celular en el hombro; el huésped conserva su identidad y control.', color: '#38bdf8' };
+        if (p <= 40) return { title: 'Invasión progresiva', desc: 'El simbionte teje redes orgánicas sobre el torso y expande la masa muscular.', color: '#818cf8' };
+        if (p <= 70) return { title: 'Corrupción y fusión', desc: 'Reestructuración ocular y formación de fauces; la mente entra en conflicto.', color: '#c084fc' };
+        if (p < 100) return { title: 'Dominio casi total', desc: 'Asimilación crítica del rostro y liberación de zarcillos agresivos.', color: '#f43f5e' };
+        return { title: 'Transformación completa', desc: 'Fusión absoluta alcanzada. El simbionte controla por completo al huésped.', color: '#ef4444' };
+      }
+
+      // =========================================================================
+      // 4. NAVEGACIÓN ENTRE LAS 3 PESTAÑAS Y SINCRONIZACIÓN DE UI
+      // =========================================================================
+      function selectTab(tabName) {
+        state.tab = tabName;
+        state.isPlaying = false;
+        state.battle.isRunning = false;
+        resultOverlay.classList.add('hidden');
+
+        [tabTransform, tabBattle, tabQte].forEach((t) => {
+          t.classList.remove('active');
+          t.classList.add('text-slate-300');
+          t.setAttribute('aria-selected', 'false');
+        });
+
+        if (tabName === 'transform') {
+          tabTransform.classList.add('active');
+          tabTransform.classList.remove('text-slate-300');
+          tabTransform.setAttribute('aria-selected', 'true');
+
+          transformHud.classList.remove('hidden');
+          arenaHud.classList.add('hidden');
+          qteCanvasPrompt.classList.add('hidden');
+          transformControls.classList.remove('hidden');
+          sharedCombatControls.classList.add('hidden');
+        } else {
+          transformHud.classList.add('hidden');
+          arenaHud.classList.remove('hidden');
+          transformControls.classList.add('hidden');
+          sharedCombatControls.classList.remove('hidden');
+
+          if (tabName === 'battle') {
+            tabBattle.classList.add('active');
+            tabBattle.classList.remove('text-slate-300');
+            tabBattle.setAttribute('aria-selected', 'true');
+            battleSpecificBox.classList.remove('hidden');
+            qteSpecificBox.classList.add('hidden');
+            qteCanvasPrompt.classList.add('hidden');
+            resetBattle(false);
+          } else {
+            tabQte.classList.add('active');
+            tabQte.classList.remove('text-slate-300');
+            tabQte.setAttribute('aria-selected', 'true');
+            battleSpecificBox.classList.add('hidden');
+            qteSpecificBox.classList.remove('hidden');
+            resetQte(false);
+          }
+        }
+        syncUI();
+      }
+
+      tabTransform.addEventListener('click', () => selectTab('transform'));
+      tabBattle.addEventListener('click', () => selectTab('battle'));
+      tabQte.addEventListener('click', () => selectTab('qte'));
+
+      function syncUI() {
+        const h1 = HOSTS[state.f1Host];
+        const s1 = SYMBIOTES[state.f1Sym];
+        const h2 = HOSTS[state.f2Host];
+        const s2 = SYMBIOTES[state.f2Sym];
+
+        f1Badge.textContent = `${h1.name} + ${s1.name}`;
+        f2Badge.textContent = `${h2.name} + ${s2.name}`;
+
+        b1Name.textContent = h1.name;
+        b1SymTag.textContent = s1.name;
+        b1SymTag.style.backgroundColor = `${s1.accentHex}33`;
+        b1SymTag.style.color = s1.rimLight;
+        b1HpBar.style.background = `linear-gradient(90deg, ${s1.accentHex}, ${s1.rimLight})`;
+        b1SymBar.style.backgroundColor = s1.rimLight;
+
+        b2Name.textContent = h2.name;
+        b2SymTag.textContent = s2.name;
+        b2SymTag.style.backgroundColor = `${s2.accentHex}33`;
+        b2SymTag.style.color = s2.rimLight;
+        b2HpBar.style.background = `linear-gradient(90deg, ${s2.rimLight}, ${s2.accentHex})`;
+        b2SymBar.style.backgroundColor = s2.rimLight;
+
+        const isQte = state.tab === 'qte';
+        b1CtrlBadge.classList.toggle('hidden', !(isQte && state.qte.controlledFighter === 'f1'));
+        b2CtrlBadge.classList.toggle('hidden', !(isQte && state.qte.controlledFighter === 'f2'));
+
+        if (state.tab === 'transform') {
+          const p = state.progress;
+          const sym = SYMBIOTES[state.symbiote];
+          const host = HOSTS[state.host];
+          const phase = getPhaseInfo(p);
+
+          document.documentElement.style.setProperty('--accent-color', sym.accentHex);
+          document.documentElement.style.setProperty('--accent-glow', sym.accentGlow);
+
+          const fmt = p.toFixed(1);
+          hudPercent.textContent = fmt;
+          sliderReadout.textContent = `${fmt}%`;
+          slider.value = p;
+          canvasProgressBar.style.width = `${p}%`;
+          canvasProgressBar.style.background = `linear-gradient(90deg, #38bdf8, ${sym.accentHex})`;
+
+          phaseTitle.textContent = phase.title;
+          phaseDesc.textContent = phase.desc;
+          phaseBadge.style.backgroundColor = phase.color;
+          headerSummary.textContent = `${host.name} → ${sym.name}`;
+
+          if (state.isPlaying) {
+            playPauseText.textContent = 'Pausar';
+            iconPlay.classList.add('hidden');
+            iconPause.classList.remove('hidden');
+          } else {
+            playPauseText.textContent = p >= 100 ? 'Repetir' : 'Reproducir';
+            iconPlay.classList.remove('hidden');
+            iconPause.classList.add('hidden');
+          }
+        } else {
+          headerSummary.textContent = `${h1.name} (${s1.name}) vs ${h2.name} (${s2.name})`;
+        }
+      }
+
+      // Eventos Pestaña 1 (Transformación)
+      slider.addEventListener('input', (e) => {
+        state.isPlaying = false;
+        state.progress = parseFloat(e.target.value);
+        syncUI();
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        if (!state.isPlaying && state.progress >= 100) state.progress = 0;
+        state.isPlaying = !state.isPlaying;
+        syncUI();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        state.isPlaying = false;
+        state.progress = 0;
+        syncUI();
+      });
+
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.speed = btn.dataset.speed;
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            b.classList.remove('bg-white/15', 'text-white');
+            b.classList.add('text-slate-400');
+          });
+          btn.classList.add('bg-white/15', 'text-white');
+          btn.classList.remove('text-slate-400');
+        });
+      });
+
+      document.querySelectorAll('.host-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          state.host = card.dataset.host;
+          document.querySelectorAll('.host-card').forEach((c) => c.classList.remove('active'));
+          card.classList.add('active');
+          syncUI();
+        });
+      });
+
+      document.querySelectorAll('.symbiote-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          state.symbiote = card.dataset.symbiote;
+          document.querySelectorAll('.symbiote-card').forEach((c) => c.classList.remove('active'));
+          card.classList.add('active');
+          syncUI();
+        });
+      });
+
+      // Eventos compartidos de combatientes
+      [f1HostSelect, f1SymSelect, f2HostSelect, f2SymSelect].forEach((sel) => {
+        sel.addEventListener('change', () => {
+          state.f1Host = f1HostSelect.value;
+          state.f1Sym = f1SymSelect.value;
+          state.f2Host = f2HostSelect.value;
+          state.f2Sym = f2SymSelect.value;
+          if (state.tab === 'battle') resetBattle(false);
+          else if (state.tab === 'qte') resetQte(false);
+          syncUI();
+        });
+      });
+
+      quickMatchupBtn.addEventListener('click', () => {
+        f1HostSelect.value = 'miles';
+        f1SymSelect.value = 'antivenom';
+        f2HostSelect.value = 'classic';
+        f2SymSelect.value = 'carnage';
+        state.f1Host = 'miles';
+        state.f1Sym = 'antivenom';
+        state.f2Host = 'classic';
+        state.f2Sym = 'carnage';
+        syncUI();
+        if (state.tab === 'battle') resetBattle(true);
+        else resetQte(true);
+      });
+
+      // =========================================================================
+      // 5. LÓGICA DE PESTAÑA 2: MODO BATALLA
+      // =========================================================================
+      function resetBattle(autoStart) {
+        const b = state.battle;
+        b.elapsed = 0;
+        b.shake = 0;
+        b.flash = 0;
+        b.lastHitStep = -1;
+        b.overlayShown = false;
+        vfx.shockwaves.length = 0;
+        vfx.sparks.length = 0;
+        resultOverlay.classList.add('hidden');
+
+        if (b.outcomePref === 'random') {
+          b.winner = Math.random() < 0.5 ? 'f1' : 'f2';
+        } else {
+          b.winner = b.outcomePref;
+        }
+        b.isRunning = !!autoStart;
+        battleStartLabel.textContent = b.isRunning ? 'Pausar Batalla' : 'Iniciar Batalla';
+        syncUI();
+      }
+
+      battleStartBtn.addEventListener('click', () => {
+        const b = state.battle;
+        if (b.elapsed >= 16.0) {
+          resetBattle(true);
+        } else {
+          if (b.elapsed === 0 && b.outcomePref === 'random') {
+            b.winner = Math.random() < 0.5 ? 'f1' : 'f2';
+          }
+          b.isRunning = !b.isRunning;
+          battleStartLabel.textContent = b.isRunning ? 'Pausar Batalla' : 'Reanudar Batalla';
+        }
+      });
+
+      battleResetBtn.addEventListener('click', () => resetBattle(false));
+
+      document.querySelectorAll('.outcome-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.battle.outcomePref = btn.dataset.outcome;
+          document.querySelectorAll('.outcome-btn').forEach((b) => {
+            b.classList.remove('bg-white/15', 'text-white');
+            b.classList.add('text-slate-400');
+          });
+          btn.classList.add('bg-white/15', 'text-white');
+          btn.classList.remove('text-slate-400');
+          if (!state.battle.isRunning && state.battle.elapsed === 0) resetBattle(false);
+        });
+      });
+
+      // =========================================================================
+      // 6. LÓGICA DE PESTAÑA 3: MODO QTE (W, A, S, D)
+      // =========================================================================
+      function highlightTargetKey(keyChar) {
+        document.querySelectorAll('.qte-key-btn').forEach((btn) => {
+          btn.classList.remove('target-key');
+          if (keyChar && btn.dataset.qteKey === keyChar) {
+            btn.classList.add('target-key');
+          }
+        });
+      }
+
+      function flashKeyButton(keyChar, type) {
+        const btn = document.querySelector(`.qte-key-btn[data-qte-key="${keyChar}"]`);
+        if (!btn) return;
+        btn.classList.remove('hit-flash', 'miss-flash');
+        btn.classList.add(type === 'hit' ? 'hit-flash' : 'miss-flash');
+        setTimeout(() => btn.classList.remove('hit-flash', 'miss-flash'), 260);
+      }
+
+      function resetQte(autoStart) {
+        const q = state.qte;
+        q.phase = autoStart ? 'transform' : 'idle';
+        q.phaseTimer = 0;
+        q.round = 0;
+        q.promptElapsed = 0;
+        q.f1Hp = 100;
+        q.f2Hp = 100;
+        q.f1Sym = 0;
+        q.f2Sym = 0;
+        q.shake = 0;
+        q.flash = 0;
+        q.overlayShown = false;
+        vfx.shockwaves.length = 0;
+        vfx.sparks.length = 0;
+        resultOverlay.classList.add('hidden');
+        qteCanvasPrompt.classList.add('hidden');
+        highlightTargetKey(null);
+        qteStartLabel.textContent = autoStart ? 'Reiniciar QTE' : 'Iniciar QTE';
+        qteRoundBadge.textContent = `Ronda 0 / ${QTE_TOTAL_ROUNDS}`;
+        syncUI();
+      }
+
+      function nextQteRound() {
+        const q = state.qte;
+        const cfg = QTE_DIFFICULTY[q.difficulty] || QTE_DIFFICULTY.normal;
+        q.round += 1;
+        q.targetKey = QTE_KEYS[Math.floor(Math.random() * QTE_KEYS.length)];
+        q.promptElapsed = 0;
+        q.promptLimit = Math.max(cfg.minDuration, cfg.duration - (q.round - 1) * 0.1);
+        q.phase = 'prompt';
+        qteRoundBadge.textContent = `Ronda ${q.round} / ${QTE_TOTAL_ROUNDS}`;
+        qtePromptKey.textContent = q.targetKey;
+        qtePromptRound.textContent = `Ronda ${q.round}/${QTE_TOTAL_ROUNDS}`;
+        qtePromptFeedback.textContent = `¡Pulsa ${q.targetKey} o toca el botón!`;
+        qteCanvasPrompt.classList.remove('hidden');
+        highlightTargetKey(q.targetKey);
+      }
+
+      function triggerQteSuccess() {
+        const q = state.qte;
+        if (q.phase !== 'prompt') return;
+        const cfg = QTE_DIFFICULTY[q.difficulty] || QTE_DIFFICULTY.normal;
+        const scale = Math.min(width / 680, height / 520);
+
+        flashKeyButton(q.targetKey, 'hit');
+        highlightTargetKey(null);
+        qteCanvasPrompt.classList.add('hidden');
+
+        const ctrlIsF1 = q.controlledFighter === 'f1';
+        const atkSym = SYMBIOTES[ctrlIsF1 ? state.f1Sym : state.f2Sym];
+        const targetX = ctrlIsF1 ? width * 0.72 : width * 0.28;
+
+        if (ctrlIsF1) {
+          q.f2Hp = Math.max(0, q.f2Hp - cfg.dmg);
+        } else {
+          q.f1Hp = Math.max(0, q.f1Hp - cfg.dmg);
+        }
+
+        q.phase = 'hitAnim';
+        q.phaseTimer = 0;
+        q.shake = 14;
+        spawnImpact(targetX, height * 0.80 - 70 * scale, atkSym.rimLight, '#fbbf24', 1.25);
+      }
+
+      function triggerQteFailure(reasonText) {
+        const q = state.qte;
+        if (q.phase !== 'prompt') return;
+        const scale = Math.min(width / 680, height / 520);
+
+        flashKeyButton(q.targetKey, 'miss');
+        highlightTargetKey(null);
+        qteCanvasPrompt.classList.add('hidden');
+
+        const ctrlIsF1 = q.controlledFighter === 'f1';
+        const enemySym = SYMBIOTES[ctrlIsF1 ? state.f2Sym : state.f1Sym];
+        const myX = ctrlIsF1 ? width * 0.28 : width * 0.72;
+
+        if (ctrlIsF1) {
+          q.f1Hp = 0;
+        } else {
+          q.f2Hp = 0;
+        }
+
+        q.phase = 'failAnim';
+        q.phaseTimer = 0;
+        q.shake = 20;
+        q.flash = 0.5;
+        qtePromptFeedback.textContent = reasonText;
+        spawnImpact(myX, height * 0.80 - 70 * scale, enemySym.rimLight, '#f43f5e', 1.5);
+      }
+
+      function handleQteInput(rawKey) {
+        if (state.tab !== 'qte' || state.qte.phase !== 'prompt') return;
+        const pressed = String(rawKey || '').toUpperCase();
+        if (!QTE_KEYS.includes(pressed)) return;
+
+        if (pressed === state.qte.targetKey) {
+          triggerQteSuccess();
+        } else {
+          triggerQteFailure(`¡Fallaste! Pulsaste ${pressed} en vez de ${state.qte.targetKey}`);
+        }
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        if (state.tab === 'qte') {
+          const k = e.key.toUpperCase();
+          if (QTE_KEYS.includes(k)) {
+            e.preventDefault();
+            handleQteInput(k);
+          }
+        }
+      });
+
+      document.querySelectorAll('.qte-key-btn').forEach((btn) => {
+        btn.addEventListener('click', () => handleQteInput(btn.dataset.qteKey));
+      });
+
+      ctrlF1Btn.addEventListener('click', () => {
+        state.qte.controlledFighter = 'f1';
+        ctrlF1Btn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold border border-amber-400 bg-amber-400/20 text-amber-200 transition-all cursor-pointer truncate';
+        ctrlF2Btn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold border border-white/10 bg-white/5 text-slate-300 hover:text-white transition-all cursor-pointer truncate';
+        resetQte(false);
+      });
+
+      ctrlF2Btn.addEventListener('click', () => {
+        state.qte.controlledFighter = 'f2';
+        ctrlF2Btn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold border border-amber-400 bg-amber-400/20 text-amber-200 transition-all cursor-pointer truncate';
+        ctrlF1Btn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold border border-white/10 bg-white/5 text-slate-300 hover:text-white transition-all cursor-pointer truncate';
+        resetQte(false);
+      });
+
+      document.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.qte.difficulty = btn.dataset.diff;
+          document.querySelectorAll('.diff-btn').forEach((b) => {
+            b.classList.remove('bg-white/15', 'text-white');
+            b.classList.add('text-slate-400');
+          });
+          btn.classList.add('bg-white/15', 'text-white');
+          btn.classList.remove('text-slate-400');
+        });
+      });
+
+      qteStartBtn.addEventListener('click', () => resetQte(true));
+      qteResetBtn.addEventListener('click', () => resetQte(false));
+
+      retryActionBtn.addEventListener('click', () => {
+        if (state.tab === 'battle') resetBattle(true);
+        else if (state.tab === 'qte') resetQte(true);
+      });
+
+      closeResultBtn.addEventListener('click', () => {
+        resultOverlay.classList.add('hidden');
+      });
+
+      // =========================================================================
+      // 7. RENDERIZADO ANATÓMICO (MODO TRANSFORMACIÓN)
+      // =========================================================================
+      let width = 800;
+      let height = 600;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = Math.max(300, rect.width);
+        height = Math.max(400, rect.height);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        state.pointerX = clamp(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
+        state.pointerY = clamp(((e.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
+      });
+
+      function drawTransformBackground(sym, factor, t) {
+        const cx = width * 0.5 + state.pointerX * 12;
+        const cy = height * 0.48 + state.pointerY * 10;
+        const maxDim = Math.max(width, height);
+
+        const bgGrad = ctx.createRadialGradient(cx, cy * 0.85, maxDim * 0.05, cx, cy, maxDim * 0.85);
+        bgGrad.addColorStop(0, sym.bgGradient[2]);
+        bgGrad.addColorStop(0.55, sym.bgGradient[1]);
+        bgGrad.addColorStop(1, sym.bgGradient[0]);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        const pulse = 1 + Math.sin(t * 2.4) * 0.06;
+        const auraRadius = maxDim * (0.28 + factor * 0.24) * pulse;
+        const auraGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, auraRadius);
+        auraGrad.addColorStop(0, sym.auraColor);
+        auraGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = auraGrad;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      function getAnatomyMetrics(factor, sym, t) {
+        const scale = Math.min(width / 540, height / 620);
+        const breath = Math.sin(t * 2.2);
+        const mGain = factor * sym.muscleGain;
+        const cx = width * 0.5 + state.pointerX * 8;
+        const baseY = height * 0.98;
+        const headX = cx + state.pointerX * 5;
+        const headY = height * 0.36 + breath * 2.5 + state.pointerY * 4;
+        const headRx = (66 + mGain * 9) * scale;
+        const headRy = (86 + mGain * 7 + factor * 6) * scale;
+        const shoulderW = (168 + mGain * 46 + breath * 2.5) * scale;
+        const shoulderY = headY + headRy * 1.18;
+        const waistW = (122 + mGain * 26) * scale;
+        const neckW = (38 + mGain * 16) * scale;
+
+        return { scale, breath, cx, baseY, headX, headY, headRx, headRy, shoulderW, shoulderY, waistW, neckW, factor };
+      }
+
+      function traceTorsoPath(m) {
+        const { cx, baseY, headY, headRy, shoulderW, shoulderY, waistW, neckW, factor, scale } = m;
+        const trapY = headY + headRy * 0.72 - factor * 14 * scale;
+        ctx.beginPath();
+        ctx.moveTo(cx - waistW * 1.08, baseY);
+        ctx.bezierCurveTo(cx - waistW * 1.18, baseY - (baseY - shoulderY) * 0.45, cx - shoulderW * 1.15, shoulderY + 55 * scale, cx - shoulderW, shoulderY);
+        ctx.bezierCurveTo(cx - shoulderW * 0.92, shoulderY - 46 * scale, cx - neckW * 1.65, trapY, cx - neckW, headY + headRy * 0.55);
+        ctx.lineTo(cx + neckW, headY + headRy * 0.55);
+        ctx.bezierCurveTo(cx + neckW * 1.65, trapY, cx + shoulderW * 0.92, shoulderY - 46 * scale, cx + shoulderW, shoulderY);
+        ctx.bezierCurveTo(cx + shoulderW * 1.15, shoulderY + 55 * scale, cx + waistW * 1.18, baseY - (baseY - shoulderY) * 0.45, cx + waistW * 1.08, baseY);
+        ctx.closePath();
+      }
+
+      function traceHeadPath(m) {
+        const { headX, headY, headRx, headRy, factor } = m;
+        const jawSpread = factor * 0.14;
+        ctx.beginPath();
+        ctx.moveTo(headX, headY - headRy);
+        ctx.bezierCurveTo(headX + headRx * 1.05, headY - headRy, headX + headRx * (1.04 + jawSpread), headY - headRy * 0.1, headX + headRx * (0.82 + jawSpread * 1.4), headY + headRy * 0.45);
+        ctx.bezierCurveTo(headX + headRx * (0.62 + jawSpread), headY + headRy * 0.88, headX + headRx * 0.25, headY + headRy * (1.02 + factor * 0.08), headX, headY + headRy * (1.02 + factor * 0.08));
+        ctx.bezierCurveTo(headX - headRx * 0.25, headY + headRy * (1.02 + factor * 0.08), headX - headRx * (0.62 + jawSpread), headY + headRy * 0.88, headX - headRx * (0.82 + jawSpread * 1.4), headY + headRy * 0.45);
+        ctx.bezierCurveTo(headX - headRx * (1.04 + jawSpread), headY - headRy * 0.1, headX - headRx * 1.05, headY - headRy, headX, headY - headRy);
+        ctx.closePath();
+      }
+
+      function drawWebLines(originX, originY, radius, spokes, rings, color, lineWidth) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        for (let i = 0; i < spokes; i++) {
+          const angle = (i / spokes) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(originX, originY);
+          ctx.lineTo(originX + Math.cos(angle) * radius, originY + Math.sin(angle) * radius);
+          ctx.stroke();
+        }
+        for (let r = 1; r <= rings; r++) {
+          const ringR = (r / rings) * radius * 0.92;
+          ctx.beginPath();
+          for (let i = 0; i < spokes; i++) {
+            const a1 = (i / spokes) * Math.PI * 2;
+            const a2 = ((i + 1) / spokes) * Math.PI * 2;
+            const aMid = (a1 + a2) * 0.5;
+            const x1 = originX + Math.cos(a1) * ringR;
+            const y1 = originY + Math.sin(a1) * ringR;
+            const x2 = originX + Math.cos(a2) * ringR;
+            const y2 = originY + Math.sin(a2) * ringR;
+            const cx = originX + Math.cos(aMid) * ringR * 0.86;
+            const cy = originY + Math.sin(aMid) * ringR * 0.86;
+            if (i === 0) ctx.moveTo(x1, y1);
+            ctx.quadraticCurveTo(cx, cy, x2, y2);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawChestEmblem(m, color, isSymbiote) {
+        const { cx, shoulderY, scale, factor } = m;
+        const ey = shoulderY + 72 * scale;
+        const stretch = isSymbiote ? (1 + factor * 0.55) : 1;
+        const legSpan = (isSymbiote ? 76 : 44) * scale * (0.7 + 0.3 * stretch);
+
+        ctx.save();
+        ctx.translate(cx, ey);
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        ctx.ellipse(0, -8 * scale, 6.5 * scale * stretch, 10 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 10 * scale, 9 * scale * stretch, 15 * scale * stretch, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = (isSymbiote ? 4.2 : 2.8) * scale;
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(side * 5 * scale, -10 * scale);
+          ctx.lineTo(side * legSpan * 0.65, -36 * scale * stretch);
+          ctx.lineTo(side * legSpan * 0.95, -56 * scale * stretch);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(side * 6 * scale, 5 * scale);
+          ctx.lineTo(side * legSpan * 0.88, 22 * scale);
+          ctx.lineTo(side * legSpan * 1.12, 48 * scale * stretch);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(side * 6 * scale, 14 * scale);
+          ctx.lineTo(side * legSpan * 0.68, 44 * scale * stretch);
+          ctx.lineTo(side * legSpan * 0.88, 82 * scale * stretch);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawEyes(m, morph, host, sym) {
+        const { headX, headY, headRx, headRy, scale } = m;
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.translate(headX + side * headRx * 0.34, headY - headRy * 0.04);
+          ctx.scale(side, 1);
+          const w = lerp(headRx * 0.38, headRx * 0.54, morph);
+          const h = lerp(headRy * 0.24, headRy * 0.34, morph);
+          ctx.rotate(lerp(-0.22, -0.42, morph));
+
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.45, h * 0.15);
+          if (morph < 0.15) {
+            ctx.bezierCurveTo(-w * 0.15, -h * 0.55, w * 0.35, -h * 0.65, w * 0.55, -h * 0.25);
+            ctx.bezierCurveTo(w * 0.52, h * 0.35, w * 0.05, h * 0.55, -w * 0.45, h * 0.15);
+          } else {
+            const jag = morph * 8 * scale;
+            ctx.bezierCurveTo(-w * 0.15, -h * 0.55, w * 0.25, -h * 0.65, w * 0.62, -h * 0.45 - jag * 0.6);
+            ctx.lineTo(w * 0.48, -h * 0.12);
+            ctx.lineTo(w * 0.68, -h * 0.02 + jag * 0.3);
+            ctx.bezierCurveTo(w * 0.38, h * 0.42, -w * 0.05, h * 0.52, -w * 0.45, h * 0.15);
+          }
+          ctx.closePath();
+
+          if (morph > 0.2 && sym) {
+            ctx.shadowColor = sym.eyeGlow;
+            ctx.shadowBlur = 12 * morph * scale;
+          }
+          ctx.fillStyle = sym ? sym.eyeFill : host.lensFill;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.lineWidth = lerp(4.2, 5.2, morph) * scale;
+          ctx.strokeStyle = sym ? sym.eyeOutline : host.lensRim;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawSymbioteMouth(m, sym, t) {
+        const mouthOpen = smoothstep(0.42, 0.88, m.factor);
+        if (mouthOpen <= 0.01) return;
+
+        const { headX, headY, headRx, headRy, scale } = m;
+        const my = headY + headRy * 0.45;
+        const mw = headRx * lerp(0.42, 0.84, mouthOpen);
+        const mh = headRy * lerp(0.05, 0.52, mouthOpen);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(headX - mw, my - mh * 0.25);
+        ctx.quadraticCurveTo(headX, my - mh * 0.45, headX + mw, my - mh * 0.25);
+        ctx.bezierCurveTo(headX + mw * 0.92, my + mh * 0.65, headX + mw * 0.45, my + mh * 1.05, headX, my + mh * 1.05);
+        ctx.bezierCurveTo(headX - mw * 0.45, my + mh * 1.05, headX - mw * 0.92, my + mh * 0.65, headX - mw, my - mh * 0.25);
+        ctx.closePath();
+
+        ctx.fillStyle = sym.mouthInterior;
+        ctx.fill();
+
+        ctx.save();
+        ctx.clip();
+        ctx.lineWidth = (5 + mouthOpen * 6) * scale;
+        ctx.strokeStyle = sym.gumColor;
+        ctx.stroke();
+
+        const teethCount = sym.id === 'carnage' ? 11 : 9;
+        ctx.fillStyle = sym.toothColor;
+        for (let i = 0; i < teethCount; i++) {
+          const u = (i / (teethCount - 1)) * 2 - 1;
+          const tx = headX + u * mw * 0.86;
+          const archY = my - mh * (0.35 - u * u * 0.12);
+          const tLen = (11 + (1 - Math.abs(u)) * 12) * mouthOpen * scale;
+          const tWid = 3.8 * scale;
+          ctx.beginPath();
+          ctx.moveTo(tx - tWid, archY);
+          ctx.lineTo(tx + u * 2 * scale, archY + tLen);
+          ctx.lineTo(tx + tWid, archY);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        if (sym.hasTongue && mouthOpen > 0.45) {
+          const tongueFactor = smoothstep(0.45, 0.9, mouthOpen);
+          const tongueLen = headRy * 0.92 * tongueFactor;
+          const w1 = Math.sin(t * 5.2) * 16 * scale * tongueFactor;
+          const w2 = Math.cos(t * 4.1) * 26 * scale * tongueFactor;
+
+          ctx.beginPath();
+          ctx.moveTo(headX - 8 * scale, my + mh * 0.65);
+          ctx.bezierCurveTo(headX + w1, my + mh * 0.95, headX + w2 * 0.85, my + mh + tongueLen * 0.65, headX + w2, my + mh + tongueLen);
+          ctx.bezierCurveTo(headX + w2 * 0.55 + 7 * scale, my + mh + tongueLen * 0.65, headX + w1 + 8 * scale, my + mh * 0.95, headX + 8 * scale, my + mh * 0.65);
+          ctx.closePath();
+          ctx.fillStyle = sym.tongueColor;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawTransformTendrils(m, sym, t) {
+        if (m.factor <= 0.02) return;
+        const { cx, headX, headY, headRx, headRy, shoulderW, shoulderY, scale, factor } = m;
+        const count = Math.floor(4 + factor * 14);
+        ctx.save();
+        for (let i = 0; i < count; i++) {
+          const side = i % 2 === 0 ? -1 : 1;
+          const idx = Math.floor(i / 2);
+          const ratio = idx / Math.max(1, Math.floor(count / 2));
+
+          const anchorX = ratio < 0.72 ? cx + side * shoulderW * (0.55 + ratio * 0.55) : headX + side * headRx * 0.85;
+          const anchorY = ratio < 0.72 ? shoulderY - 12 * scale + ratio * 75 * scale : headY - headRy * 0.3;
+          const baseAngle = side * (0.4 + ratio * 0.7) - Math.PI * 0.35;
+          const length = (28 + factor * 110 * (0.6 + ((i * 29) % 10) / 16)) * scale;
+          const thickness = (sym.tendrilStyle === 'bladed' ? 5.5 : 8) * (0.45 + factor * 0.7) * scale;
+          const wave = Math.sin(t * 3.2 + i * 1.7) * 0.3;
+
+          const midX = anchorX + Math.cos(baseAngle + wave) * length * 0.55;
+          const midY = anchorY + Math.sin(baseAngle + wave) * length * 0.55;
+          const tipX = midX + Math.cos(baseAngle - wave) * length * 0.55;
+          const tipY = midY + Math.sin(baseAngle - wave) * length * 0.55;
+
+          ctx.beginPath();
+          ctx.moveTo(anchorX, anchorY - thickness * 0.5);
+          ctx.quadraticCurveTo(midX, midY - thickness * 0.25, tipX, tipY);
+          ctx.quadraticCurveTo(midX, midY + thickness * 0.25, anchorX, anchorY + thickness * 0.5);
+          ctx.closePath();
+          ctx.fillStyle = sym.bodyBase;
+          ctx.fill();
+          ctx.lineWidth = sym.tendrilStyle === 'energetic' ? 1.8 : 1.1;
+          ctx.strokeStyle = sym.rimLight;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawTransformHost(m, host) {
+        const { cx, baseY, headX, headY, headRx, headRy, shoulderW, shoulderY, scale } = m;
+        ctx.save();
+        traceTorsoPath(m);
+        ctx.clip();
+
+        const torsoGrad = ctx.createLinearGradient(cx - shoulderW, shoulderY, cx + shoulderW, baseY);
+        torsoGrad.addColorStop(0, host.secondaryDark);
+        torsoGrad.addColorStop(0.5, host.secondary);
+        torsoGrad.addColorStop(1, host.secondaryDark);
+        ctx.fillStyle = torsoGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        if (host.id === 'classic') {
+          ctx.fillStyle = host.primary;
+          ctx.beginPath();
+          ctx.moveTo(cx - shoulderW * 1.05, shoulderY - 30 * scale);
+          ctx.lineTo(cx + shoulderW * 1.05, shoulderY - 30 * scale);
+          ctx.lineTo(cx + shoulderW * 0.88, shoulderY + 35 * scale);
+          ctx.quadraticCurveTo(cx + shoulderW * 0.52, shoulderY + 135 * scale, cx + shoulderW * 0.38, baseY);
+          ctx.lineTo(cx - shoulderW * 0.38, baseY);
+          ctx.quadraticCurveTo(cx - shoulderW * 0.52, shoulderY + 135 * scale, cx - shoulderW * 0.88, shoulderY + 35 * scale);
+          ctx.closePath();
+          ctx.fill();
+          drawWebLines(cx, shoulderY + 45 * scale, shoulderW * 0.95, 7, 6, host.webColor, 1.3 * scale);
+        } else {
+          ctx.fillStyle = host.accentRed;
+          ctx.beginPath();
+          ctx.moveTo(cx - shoulderW * 1.05, shoulderY - 30 * scale);
+          ctx.lineTo(cx - shoulderW * 0.45, shoulderY - 30 * scale);
+          ctx.lineTo(cx, shoulderY + 48 * scale);
+          ctx.lineTo(cx + shoulderW * 0.45, shoulderY - 30 * scale);
+          ctx.lineTo(cx + shoulderW * 1.05, shoulderY - 30 * scale);
+          ctx.lineTo(cx + shoulderW * 0.92, shoulderY + 35 * scale);
+          ctx.lineTo(cx, shoulderY + 138 * scale);
+          ctx.lineTo(cx - shoulderW * 0.92, shoulderY + 35 * scale);
+          ctx.closePath();
+          ctx.fill();
+          drawWebLines(cx, shoulderY + 48 * scale, shoulderW * 0.95, 7, 5, host.webColor, 1.2 * scale);
+        }
+        drawChestEmblem(m, host.emblemColor, false);
+        ctx.restore();
+
+        ctx.save();
+        traceHeadPath(m);
+        ctx.clip();
+        const headGrad = ctx.createRadialGradient(headX - headRx * 0.25, headY - headRy * 0.28, headRx * 0.1, headX, headY, headRy * 1.15);
+        headGrad.addColorStop(0, host.primaryLight);
+        headGrad.addColorStop(0.6, host.primary);
+        headGrad.addColorStop(1, host.primaryDark);
+        ctx.fillStyle = headGrad;
+        ctx.fillRect(0, 0, width, height);
+        drawWebLines(headX, headY + headRy * 0.04, headRy * 1.15, 12, 6, host.webColor, 1.35 * scale);
+        drawEyes(m, 0, host, null);
+        ctx.restore();
+      }
+
+      function drawTransformSymbiote(m, host, sym, t) {
+        if (m.factor <= 0.001) return;
+        const { cx, baseY, headX, headY, headRx, headRy, shoulderW, shoulderY, scale, factor } = m;
+
+        ctx.save();
+        if (factor < 0.999) {
+          const originX = cx - shoulderW * 0.52;
+          const originY = shoulderY + 12 * scale;
+          const maxR = Math.hypot(width * 0.85, height * 0.85);
+          const baseR = Math.pow(factor, 0.86) * maxR;
+          ctx.beginPath();
+          for (let i = 0; i <= 80; i++) {
+            const theta = (i / 80) * Math.PI * 2;
+            const wave = (Math.sin(theta * 5 + t * 2.2) * 22 + Math.cos(theta * 9 - t * 3.1) * 12) * Math.sin(factor * Math.PI) * scale;
+            const r = Math.max(0, baseR + wave);
+            const px = originX + Math.cos(theta) * r;
+            const py = originY + Math.sin(theta) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.clip();
+        }
+
+        ctx.save();
+        traceTorsoPath(m);
+        ctx.clip();
+        const torsoGrad = ctx.createRadialGradient(cx - shoulderW * 0.2, shoulderY + 30 * scale, 15, cx, shoulderY + 90 * scale, shoulderW * 1.25);
+        torsoGrad.addColorStop(0, sym.bodyHighlight);
+        torsoGrad.addColorStop(0.45, sym.bodyMid);
+        torsoGrad.addColorStop(1, sym.bodyBase);
+        ctx.fillStyle = torsoGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.strokeStyle = sym.veinColor;
+        ctx.lineWidth = (sym.id === 'carnage' ? 3.2 : 2.2) * scale;
+        for (let i = -4; i <= 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx + i * 24 * scale, shoulderY - 25 * scale);
+          ctx.quadraticCurveTo(cx + i * 36 * scale + Math.sin(t * 2 + i) * 6, shoulderY + 90 * scale, cx + i * 22 * scale, baseY);
+          ctx.stroke();
+        }
+        drawChestEmblem(m, sym.emblemColor, true);
+        ctx.restore();
+
+        ctx.save();
+        traceHeadPath(m);
+        ctx.clip();
+        const headGrad = ctx.createRadialGradient(headX - headRx * 0.25, headY - headRy * 0.3, 10, headX, headY, headRy * 1.15);
+        headGrad.addColorStop(0, sym.bodyHighlight);
+        headGrad.addColorStop(0.5, sym.bodyMid);
+        headGrad.addColorStop(1, sym.bodyBase);
+        ctx.fillStyle = headGrad;
+        ctx.fillRect(0, 0, width, height);
+        drawEyes(m, smoothstep(0.28, 0.78, factor), host, sym);
+        drawSymbioteMouth(m, sym, t);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawTransformParticles(m, sym, t) {
+        const count = Math.floor(12 + m.factor * 43);
+        ctx.save();
+        for (let i = 0; i < count; i++) {
+          const p = particles[i];
+          const loop = ((t * p.speed + p.offset) % 10) / 10;
+          const px = m.cx + Math.cos(p.angle + t * 0.4) * m.shoulderW * (0.55 + p.radiusFactor * 0.85);
+          const py = m.headY + 90 - loop * 240 + Math.sin(t * 2 + i) * 12;
+          ctx.fillStyle = sym.particleColor;
+          ctx.globalAlpha = clamp(Math.sin(loop * Math.PI) * (0.25 + m.factor * 0.65), 0, 1);
+          ctx.beginPath();
+          ctx.arc(px, py, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 8. ESCENARIO DE AZOTEA Y COMBATIENTES (PESTAÑAS 2 Y 3)
+      // =========================================================================
+      function drawRooftopArena(dt, bState) {
+        const roofY = height * 0.80;
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, roofY);
+        skyGrad.addColorStop(0, '#04060c');
+        skyGrad.addColorStop(0.55, '#0b1121');
+        skyGrad.addColorStop(1, '#161e36');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        bState.nextLightning -= dt;
+        if (bState.nextLightning <= 0) {
+          bState.lightningAlpha = 0.45 + Math.random() * 0.3;
+          bState.nextLightning = 3.0 + Math.random() * 4.2;
+        }
+        if (bState.lightningAlpha > 0.01) {
+          ctx.fillStyle = `rgba(186, 230, 253, ${bState.lightningAlpha * 0.32})`;
+          ctx.fillRect(0, 0, width, roofY);
+          bState.lightningAlpha = Math.max(0, bState.lightningAlpha - dt * 1.8);
+        }
+
+        vfx.buildings.forEach((bld) => {
+          const bx = bld.x * width;
+          const bw = bld.w * width;
+          const bh = bld.h * height;
+          const by = roofY - bh + 18;
+          ctx.fillStyle = '#070a14';
+          ctx.fillRect(bx, by, bw, bh);
+          bld.windows.forEach((win) => {
+            ctx.fillStyle = win.warm ? 'rgba(253, 224, 71, 0.22)' : 'rgba(125, 211, 252, 0.18)';
+            ctx.fillRect(bx + win.rx * bw, by + win.ry * bh, Math.max(2, bw * 0.09), Math.max(3, bh * 0.025));
+          });
+        });
+
+        const roofGrad = ctx.createLinearGradient(0, roofY, 0, height);
+        roofGrad.addColorStop(0, '#1e2538');
+        roofGrad.addColorStop(0.15, '#111624');
+        roofGrad.addColorStop(1, '#070910');
+        ctx.fillStyle = roofGrad;
+        ctx.fillRect(0, roofY, width, height - roofY);
+
+        ctx.fillStyle = '#2c3652';
+        ctx.fillRect(0, roofY, width, 6);
+
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.18)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        vfx.rain.forEach((drop) => {
+          drop.y += dt * drop.speed * 1.4;
+          drop.x -= dt * 0.18;
+          if (drop.y > 1) {
+            drop.y = -0.05;
+            drop.x = Math.random() * 1.15;
+          }
+          ctx.moveTo(drop.x * width, drop.y * height);
+          ctx.lineTo(drop.x * width - 3, drop.y * height + drop.len);
+        });
+        ctx.stroke();
+      }
+
+      function drawArenaFighter(f, t) {
+        const { x, y, facing, symFactor, host, sym, pose, lean, armExtend, down, scale } = f;
+        ctx.save();
+        ctx.translate(x, y);
+
+        if (down > 0) {
+          ctx.translate(0, down * 18 * scale);
+          ctx.rotate(-facing * down * 1.28);
+        } else {
+          ctx.rotate(lean * facing);
+        }
+        ctx.scale(facing, 1);
+
+        const mGain = symFactor * sym.muscleGain;
+        const torsoH = (74 + mGain * 10) * scale;
+        const torsoW = (24 + mGain * 9) * scale;
+        const headR = (19 + mGain * 2.5) * scale;
+        const hipY = -48 * scale;
+        const shoulderY = hipY - torsoH;
+        const headY = shoulderY - headR * 1.15;
+
+        if (symFactor > 0.08) {
+          const count = Math.floor(3 + symFactor * 6);
+          for (let i = 0; i < count; i++) {
+            const isWhip = pose === 'attack' && i < 2;
+            const reach = (isWhip ? 115 + armExtend * 95 : 32 + symFactor * 42) * scale;
+            const ang = isWhip ? -0.15 + (i - 0.5) * 0.3 : -Math.PI * 0.75 + (i / count) * Math.PI;
+            const wave = Math.sin(t * 7 + i * 1.9) * 0.25;
+            const sx = isWhip ? torsoW * 0.6 : -torsoW * 0.4;
+            const sy = shoulderY + (i % 3) * 14 * scale;
+            const mx = sx + Math.cos(ang + wave) * reach * 0.55;
+            const my = sy + Math.sin(ang + wave) * reach * 0.55;
+            const tx = mx + Math.cos(ang - wave) * reach * 0.55;
+            const ty = my + Math.sin(ang - wave) * reach * 0.55;
+
+            ctx.beginPath();
+            ctx.moveTo(sx, sy - 4 * scale);
+            ctx.quadraticCurveTo(mx, my - 2 * scale, tx, ty);
+            ctx.quadraticCurveTo(mx, my + 2 * scale, sx, sy + 4 * scale);
+            ctx.closePath();
+            ctx.fillStyle = sym.bodyBase;
+            ctx.fill();
+            ctx.lineWidth = 1.4 * scale;
+            ctx.strokeStyle = sym.rimLight;
+            ctx.stroke();
+          }
+        }
+
+        const baseColor = symFactor > 0.5 ? sym.bodyBase : host.secondary;
+        const suitColor = symFactor > 0.45 ? sym.bodyMid : host.primary;
+        const legW = (12 + mGain * 4) * scale;
+
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = baseColor;
+        ctx.lineWidth = legW;
+        ctx.beginPath();
+        ctx.moveTo(-6 * scale, hipY);
+        ctx.lineTo(-22 * scale, hipY + 24 * scale);
+        ctx.lineTo(-28 * scale, 0);
+        ctx.moveTo(8 * scale, hipY);
+        ctx.lineTo(24 * scale + armExtend * 10 * scale, hipY + 22 * scale);
+        ctx.lineTo(22 * scale + armExtend * 12 * scale, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = suitColor;
+        ctx.beginPath();
+        ctx.moveTo(-torsoW * 0.65, hipY);
+        ctx.lineTo(-torsoW, shoulderY);
+        ctx.quadraticCurveTo(0, shoulderY - 8 * scale, torsoW, shoulderY);
+        ctx.lineTo(torsoW * 0.65, hipY);
+        ctx.closePath();
+        ctx.fill();
+
+        if (host.id === 'miles' && symFactor < 0.55) {
+          ctx.fillStyle = host.accentRed;
+          ctx.beginPath();
+          ctx.moveTo(-torsoW * 0.85, shoulderY);
+          ctx.lineTo(0, shoulderY + 34 * scale);
+          ctx.lineTo(torsoW * 0.85, shoulderY);
+          ctx.lineTo(torsoW * 0.45, shoulderY);
+          ctx.lineTo(0, shoulderY + 18 * scale);
+          ctx.lineTo(-torsoW * 0.45, shoulderY);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.fillStyle = symFactor > 0.5 ? sym.emblemColor : host.emblemColor;
+        ctx.beginPath();
+        ctx.ellipse(2 * scale, shoulderY + 26 * scale, (5 + mGain * 2) * scale, (9 + mGain * 3) * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const armW = (10 + mGain * 4.5) * scale;
+        ctx.strokeStyle = suitColor;
+        ctx.lineWidth = armW;
+        ctx.beginPath();
+        ctx.moveTo(torsoW * 0.75, shoulderY + 6 * scale);
+        if (pose === 'attack') ctx.lineTo((32 + armExtend * 38) * scale, shoulderY + 4 * scale);
+        else if (pose === 'block') ctx.lineTo(24 * scale, shoulderY - 12 * scale);
+        else ctx.lineTo(22 * scale, shoulderY + 24 * scale);
+        ctx.stroke();
+
+        ctx.fillStyle = symFactor > 0.48 ? sym.bodyBase : host.primary;
+        ctx.beginPath();
+        ctx.ellipse(2 * scale, headY, headR * 0.86, headR * 1.06, 0.08, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(9 * scale, headY - 3 * scale);
+        ctx.rotate(-0.28 - symFactor * 0.18);
+        ctx.fillStyle = symFactor > 0.35 ? sym.eyeFill : host.lensFill;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, (7 + symFactor * 3.5) * scale, (3.8 + symFactor * 1.2) * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 1.6 * scale;
+        ctx.strokeStyle = symFactor > 0.35 ? sym.eyeOutline : host.lensRim;
+        ctx.stroke();
+        ctx.restore();
+
+        if (symFactor > 0.55) {
+          const open = smoothstep(0.55, 0.9, symFactor);
+          ctx.fillStyle = sym.mouthInterior;
+          ctx.beginPath();
+          ctx.moveTo(4 * scale, headY + 6 * scale);
+          ctx.lineTo((18 + open * 5) * scale, headY + 4 * scale);
+          ctx.lineTo((14 + open * 4) * scale, headY + (13 + open * 5) * scale);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = sym.toothColor;
+          ctx.beginPath();
+          ctx.moveTo(9 * scale, headY + 5 * scale);
+          ctx.lineTo(11 * scale, headY + 10 * scale);
+          ctx.lineTo(13 * scale, headY + 5 * scale);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawVfx(dt) {
+        for (let i = vfx.shockwaves.length - 1; i >= 0; i--) {
+          const sw = vfx.shockwaves[i];
+          sw.radius += dt * 320;
+          sw.alpha -= dt * 1.9;
+          if (sw.alpha <= 0) {
+            vfx.shockwaves.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = clamp(sw.alpha, 0, 1);
+          ctx.lineWidth = sw.lineWidth;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (let i = vfx.sparks.length - 1; i >= 0; i--) {
+          const sp = vfx.sparks[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vy += 420 * dt;
+          sp.life -= dt;
+          if (sp.life <= 0) {
+            vfx.sparks.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.fillStyle = sp.color;
+          ctx.globalAlpha = clamp(sp.life / sp.maxLife, 0, 1);
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function renderBattleTab(dt, t) {
+        const b = state.battle;
+        const TOTAL = 16.0;
+        if (b.isRunning) {
+          b.elapsed = clamp(b.elapsed + dt, 0, TOTAL);
+          if (b.elapsed >= TOTAL) {
+            b.isRunning = false;
+            battleStartLabel.textContent = 'Repetir Batalla';
+          }
+        }
+
+        const e = b.elapsed;
+        const h1 = HOSTS[state.f1Host];
+        const s1 = SYMBIOTES[state.f1Sym];
+        const h2 = HOSTS[state.f2Host];
+        const s2 = SYMBIOTES[state.f2Sym];
+        const winF1 = b.winner === 'f1';
+        const roofY = height * 0.80;
+        const scale = Math.min(width / 680, height / 520);
+
+        let f1X = width * 0.28;
+        let f2X = width * 0.72;
+        let f1Y = roofY;
+        let f2Y = roofY;
+        let f1Sym = 0;
+        let f2Sym = 0;
+        let f1Hp = 100;
+        let f2Hp = 100;
+        let f1Pose = 'idle';
+        let f2Pose = 'idle';
+        let f1Lean = 0;
+        let f2Lean = 0;
+        let f1Arm = 0;
+        let f2Arm = 0;
+        let f1Down = 0;
+        let f2Down = 0;
+
+        if (e <= 3.0) {
+          const p = smoothstep(0.2, 2.8, e);
+          f1Sym = p;
+          f2Sym = p;
+          battlePhaseBadge.textContent = 'Fase 1 / 4';
+          arenaPhaseLabel.textContent = e === 0 ? 'Listos — Presiona Iniciar Batalla' : `Transformación Simbionte (${Math.round(p * 100)}%)`;
+          arenaPhaseDot.style.backgroundColor = '#38bdf8';
+        } else if (e <= 10.2) {
+          f1Sym = 1;
+          f2Sym = 1;
+          battlePhaseBadge.textContent = 'Fase 2 / 4';
+          arenaPhaseLabel.textContent = '¡Combate Simbionte en la Azotea!';
+          arenaPhaseDot.style.backgroundColor = '#f43f5e';
+
+          const ft = e - 3.0;
+          const round = Math.floor(ft / 1.8);
+          const lt = (ft % 1.8) / 1.8;
+          const c = Math.sin(lt * Math.PI);
+          f1Hp = lerp(100, winF1 ? 32 : 20, ft / 7.2);
+          f2Hp = lerp(100, winF1 ? 20 : 32, ft / 7.2);
+
+          if (round % 2 === 0) {
+            f1X = lerp(width * 0.28, width * 0.56, c);
+            f1Y = roofY - c * 32 * scale;
+            f1Pose = 'attack';
+            f2Pose = 'block';
+            f1Lean = 0.22 * c;
+            f1Arm = c;
+          } else {
+            f2X = lerp(width * 0.72, width * 0.44, c);
+            f2Y = roofY - c * 32 * scale;
+            f2Pose = 'attack';
+            f1Pose = 'block';
+            f2Lean = 0.22 * c;
+            f2Arm = c;
+          }
+
+          if (b.isRunning && lt > 0.45 && b.lastHitStep < round + 1) {
+            b.lastHitStep = round + 1;
+            b.shake = 11;
+            spawnImpact((f1X + f2X) * 0.5, roofY - 72 * scale, s1.rimLight, s2.rimLight, 0.9);
+          }
+        } else if (e <= 12.6) {
+          f1Sym = 1;
+          f2Sym = 1;
+          battlePhaseBadge.textContent = 'Fase 3 / 4';
+          arenaPhaseLabel.textContent = '¡Golpe Definitivo!';
+          arenaPhaseDot.style.backgroundColor = '#ef4444';
+
+          const fin = (e - 10.2) / 2.4;
+          const lunge = smoothstep(0, 0.42, fin);
+          const fall = smoothstep(0.38, 0.85, fin);
+
+          if (winF1) {
+            f1Hp = 32;
+            f2Hp = lerp(20, 0, fall);
+            f1X = lerp(width * 0.28, width * 0.54, lunge);
+            f1Pose = fin < 0.65 ? 'attack' : 'idle';
+            f1Arm = fin < 0.65 ? 1 : 0;
+            f2X = lerp(width * 0.72, width * 0.80, fall);
+            f2Down = fall;
+          } else {
+            f2Hp = 32;
+            f1Hp = lerp(20, 0, fall);
+            f2X = lerp(width * 0.72, width * 0.46, lunge);
+            f2Pose = fin < 0.65 ? 'attack' : 'idle';
+            f2Arm = fin < 0.65 ? 1 : 0;
+            f1X = lerp(width * 0.28, width * 0.20, fall);
+            f1Down = fall;
+          }
+
+          if (b.isRunning && fin >= 0.38 && b.lastHitStep < 10) {
+            b.lastHitStep = 10;
+            b.shake = 22;
+            b.flash = 0.65;
+            const winS = winF1 ? s1 : s2;
+            spawnImpact(winF1 ? width * 0.64 : width * 0.36, roofY - 68 * scale, winS.rimLight, '#ffffff', 1.6);
+          }
+        } else {
+          const rev = (e - 12.6) / 3.4;
+          const retract = 1 - smoothstep(0.08, 0.82, rev);
+          battlePhaseBadge.textContent = 'Fase 4 / 4';
+          arenaPhaseDot.style.backgroundColor = '#10b981';
+
+          if (winF1) {
+            f1Hp = 32;
+            f2Hp = 0;
+            f1X = lerp(width * 0.54, width * 0.46, smoothstep(0, 0.5, rev));
+            f1Sym = retract;
+            f2X = width * 0.80;
+            f2Down = 1;
+            f2Sym = lerp(1, 0.25, rev);
+            arenaPhaseLabel.textContent = rev > 0.65 ? `¡GANADOR: ${h1.revealName}!` : `Retrayendo ${s1.name}...`;
+          } else {
+            f2Hp = 32;
+            f1Hp = 0;
+            f2X = lerp(width * 0.46, width * 0.54, smoothstep(0, 0.5, rev));
+            f2Sym = retract;
+            f1X = width * 0.20;
+            f1Down = 1;
+            f1Sym = lerp(1, 0.25, rev);
+            arenaPhaseLabel.textContent = rev > 0.65 ? `¡GANADOR: ${h2.revealName}!` : `Retrayendo ${s2.name}...`;
+          }
+
+          if (rev >= 0.85 && !b.overlayShown) {
+            b.overlayShown = true;
+            const winH = winF1 ? h1 : h2;
+            const winS = winF1 ? s1 : s2;
+            const loseH = winF1 ? h2 : h1;
+            resultBadgeText.textContent = 'Identidad Revelada';
+            resultHeadline.textContent = `¡GANADOR: ${winH.revealName}!`;
+            resultSubtext.textContent = `${winH.name} (${winS.name}) derrotó a ${loseH.name} y retrajo su simbionte para revelar su identidad.`;
+            retryActionBtn.textContent = 'Repetir Batalla';
+            resultOverlay.classList.remove('hidden');
+          }
+        }
+
+        b1HpBar.style.width = `${clamp(f1Hp, 0, 100)}%`;
+        b2HpBar.style.width = `${clamp(f2Hp, 0, 100)}%`;
+        b1SymPct.textContent = `${Math.round(f1Sym * 100)}%`;
+        b2SymPct.textContent = `${Math.round(f2Sym * 100)}%`;
+        b1SymBar.style.width = `${f1Sym * 100}%`;
+        b2SymBar.style.width = `${f2Sym * 100}%`;
+        canvasProgressBar.style.width = `${(e / TOTAL) * 100}%`;
+
+        ctx.save();
+        if (b.shake > 0.1) {
+          ctx.translate((Math.random() - 0.5) * b.shake, (Math.random() - 0.5) * b.shake);
+          b.shake = Math.max(0, b.shake - dt * 48);
+        }
+        drawRooftopArena(dt, b);
+        drawArenaFighter({ x: f2X, y: f2Y, facing: -1, symFactor: f2Sym, host: h2, sym: s2, pose: f2Pose, lean: f2Lean, armExtend: f2Arm, down: f2Down, scale }, t);
+        drawArenaFighter({ x: f1X, y: f1Y, facing: 1, symFactor: f1Sym, host: h1, sym: s1, pose: f1Pose, lean: f1Lean, armExtend: f1Arm, down: f1Down, scale }, t);
+        drawVfx(dt);
+        if (b.flash > 0.01) {
+          ctx.fillStyle = `rgba(255,255,255,${b.flash})`;
+          ctx.fillRect(0, 0, width, height);
+          b.flash = Math.max(0, b.flash - dt * 2.4);
+        }
+        ctx.restore();
+      }
+
+      function renderQteTab(dt, t) {
+        const q = state.qte;
+        const h1 = HOSTS[state.f1Host];
+        const s1 = SYMBIOTES[state.f1Sym];
+        const h2 = HOSTS[state.f2Host];
+        const s2 = SYMBIOTES[state.f2Sym];
+        const ctrlIsF1 = q.controlledFighter === 'f1';
+        const roofY = height * 0.80;
+        const scale = Math.min(width / 680, height / 520);
+
+        if (q.phase === 'transform') {
+          q.phaseTimer += dt;
+          const p = smoothstep(0, 1.4, q.phaseTimer);
+          q.f1Sym = p;
+          q.f2Sym = p;
+          arenaPhaseLabel.textContent = `Transformación inicial (${Math.round(p * 100)}%)...`;
+          arenaPhaseDot.style.backgroundColor = '#38bdf8';
+          if (q.phaseTimer >= 1.5) {
+            nextQteRound();
+          }
+        } else if (q.phase === 'prompt') {
+          q.promptElapsed += dt;
+          const ratio = clamp(1 - q.promptElapsed / q.promptLimit, 0, 1);
+          const circumference = 263.89;
+          qteRingProgress.style.strokeDashoffset = `${circumference * (1 - ratio)}`;
+          qteRingProgress.style.stroke = ratio < 0.35 ? '#f43f5e' : '#fbbf24';
+          arenaPhaseLabel.textContent = `¡Ronda ${q.round}/${QTE_TOTAL_ROUNDS} — Pulsa ${q.targetKey}!`;
+          arenaPhaseDot.style.backgroundColor = '#fbbf24';
+
+          if (q.promptElapsed >= q.promptLimit) {
+            triggerQteFailure(`¡Tiempo agotado! No pulsaste ${q.targetKey}`);
+          }
+        } else if (q.phase === 'hitAnim') {
+          q.phaseTimer += dt;
+          const enemyDead = ctrlIsF1 ? q.f2Hp <= 0 : q.f1Hp <= 0;
+          if (q.phaseTimer >= 0.55) {
+            if (enemyDead || q.round >= QTE_TOTAL_ROUNDS) {
+              q.phase = 'victoryRetract';
+              q.phaseTimer = 0;
+            } else {
+              nextQteRound();
+            }
+          }
+        } else if (q.phase === 'failAnim') {
+          q.phaseTimer += dt;
+          arenaPhaseLabel.textContent = '¡Fallaste el evento! Contraataque enemigo';
+          arenaPhaseDot.style.backgroundColor = '#f43f5e';
+          if (q.phaseTimer >= 1.1) {
+            q.phase = 'lost';
+            if (!q.overlayShown) {
+              q.overlayShown = true;
+              const myHost = ctrlIsF1 ? h1 : h2;
+              const enemyHost = ctrlIsF1 ? h2 : h1;
+              resultBadgeText.textContent = 'Evento Fallido';
+              resultHeadline.textContent = '¡PERDISTE EL EVENTO QTE!';
+              resultSubtext.textContent = `${enemyHost.name} aprovechó el fallo de ${myHost.name}. Pulsa Reintentar para intentarlo de nuevo.`;
+              retryActionBtn.textContent = 'Reintentar QTE';
+              resultOverlay.classList.remove('hidden');
+            }
+          }
+        } else if (q.phase === 'victoryRetract') {
+          q.phaseTimer += dt;
+          const rev = smoothstep(0.15, 1.35, q.phaseTimer);
+          if (ctrlIsF1) {
+            q.f1Sym = 1 - rev;
+            q.f2Sym = lerp(1, 0.25, rev);
+          } else {
+            q.f2Sym = 1 - rev;
+            q.f1Sym = lerp(1, 0.25, rev);
+          }
+          const winHost = ctrlIsF1 ? h1 : h2;
+          arenaPhaseLabel.textContent = rev > 0.7 ? `¡VICTORIA — ${winHost.revealName} REVELADO!` : 'Retrayendo simbionte del ganador...';
+          arenaPhaseDot.style.backgroundColor = '#10b981';
+
+          if (q.phaseTimer >= 1.55 && !q.overlayShown) {
+            q.phase = 'won';
+            q.overlayShown = true;
+            const winSym = ctrlIsF1 ? s1 : s2;
+            const loseHost = ctrlIsF1 ? h2 : h1;
+            resultBadgeText.textContent = 'Identidad Revelada';
+            resultHeadline.textContent = `¡GANADOR: ${winHost.revealName}!`;
+            resultSubtext.textContent = `Superaste los eventos QTE con ${winHost.name} (${winSym.name}), derrotaste a ${loseHost.name} y revelaste su identidad.`;
+            retryActionBtn.textContent = 'Jugar de Nuevo';
+            resultOverlay.classList.remove('hidden');
+          }
+        } else if (q.phase === 'idle') {
+          arenaPhaseLabel.textContent = `Listo con ${ctrlIsF1 ? h1.name : h2.name} — Presiona Iniciar QTE`;
+          arenaPhaseDot.style.backgroundColor = '#fbbf24';
+        }
+
+        let f1X = width * 0.28;
+        let f2X = width * 0.72;
+        let f1Y = roofY;
+        let f2Y = roofY;
+        let f1Pose = 'idle';
+        let f2Pose = 'idle';
+        let f1Arm = 0;
+        let f2Arm = 0;
+        let f1Down = 0;
+        let f2Down = 0;
+
+        if (q.phase === 'hitAnim') {
+          const c = Math.sin(clamp(q.phaseTimer / 0.55, 0, 1) * Math.PI);
+          if (ctrlIsF1) {
+            f1X = lerp(width * 0.28, width * 0.56, c);
+            f1Y = roofY - c * 28 * scale;
+            f1Pose = 'attack';
+            f1Arm = c;
+            f2Pose = 'block';
+          } else {
+            f2X = lerp(width * 0.72, width * 0.44, c);
+            f2Y = roofY - c * 28 * scale;
+            f2Pose = 'attack';
+            f2Arm = c;
+            f1Pose = 'block';
+          }
+        } else if (q.phase === 'failAnim' || q.phase === 'lost') {
+          const k = q.phase === 'lost' ? 1 : smoothstep(0, 0.9, q.phaseTimer);
+          if (ctrlIsF1) {
+            f2X = lerp(width * 0.72, width * 0.46, Math.min(1, k * 1.4));
+            f2Pose = k < 0.7 ? 'attack' : 'idle';
+            f2Arm = k < 0.7 ? 1 : 0;
+            f1X = lerp(width * 0.28, width * 0.20, k);
+            f1Down = k;
+          } else {
+            f1X = lerp(width * 0.28, width * 0.54, Math.min(1, k * 1.4));
+            f1Pose = k < 0.7 ? 'attack' : 'idle';
+            f1Arm = k < 0.7 ? 1 : 0;
+            f2X = lerp(width * 0.72, width * 0.80, k);
+            f2Down = k;
+          }
+        } else if (q.phase === 'victoryRetract' || q.phase === 'won') {
+          if (ctrlIsF1) {
+            f1X = width * 0.46;
+            f2X = width * 0.80;
+            f2Down = 1;
+          } else {
+            f2X = width * 0.54;
+            f1X = width * 0.20;
+            f1Down = 1;
+          }
+        }
+
+        b1HpBar.style.width = `${clamp(q.f1Hp, 0, 100)}%`;
+        b2HpBar.style.width = `${clamp(q.f2Hp, 0, 100)}%`;
+        b1SymPct.textContent = `${Math.round(q.f1Sym * 100)}%`;
+        b2SymPct.textContent = `${Math.round(q.f2Sym * 100)}%`;
+        b1SymBar.style.width = `${q.f1Sym * 100}%`;
+        b2SymBar.style.width = `${q.f2Sym * 100}%`;
+        canvasProgressBar.style.width = `${(q.round / QTE_TOTAL_ROUNDS) * 100}%`;
+
+        ctx.save();
+        if (q.shake > 0.1) {
+          ctx.translate((Math.random() - 0.5) * q.shake, (Math.random() - 0.5) * q.shake);
+          q.shake = Math.max(0, q.shake - dt * 48);
+        }
+        drawRooftopArena(dt, q);
+        drawArenaFighter({ x: f2X, y: f2Y, facing: -1, symFactor: q.f2Sym, host: h2, sym: s2, pose: f2Pose, lean: 0, armExtend: f2Arm, down: f2Down, scale }, t);
+        drawArenaFighter({ x: f1X, y: f1Y, facing: 1, symFactor: q.f1Sym, host: h1, sym: s1, pose: f1Pose, lean: 0, armExtend: f1Arm, down: f1Down, scale }, t);
+        drawVfx(dt);
+        if (q.flash > 0.01) {
+          ctx.fillStyle = `rgba(255,255,255,${q.flash})`;
+          ctx.fillRect(0, 0, width, height);
+          q.flash = Math.max(0, q.flash - dt * 2.4);
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 9. BUCLE PRINCIPAL (requestAnimationFrame)
+      // =========================================================================
+      function loop(timestamp) {
+        if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+        const dt = Math.min((timestamp - state.lastTimestamp) / 1000, 0.1);
+        state.lastTimestamp = timestamp;
+        state.time += dt;
+
+        ctx.clearRect(0, 0, width, height);
+
+        if (state.tab === 'transform') {
+          if (state.isPlaying) {
+            state.progress = clamp(state.progress + (SPEEDS[state.speed] || SPEEDS.normal) * dt, 0, 100);
+            if (state.progress >= 100) {
+              state.progress = 100;
+              state.isPlaying = false;
+            }
+            syncUI();
+          }
+
+          const host = HOSTS[state.host];
+          const sym = SYMBIOTES[state.symbiote];
+          const m = getAnatomyMetrics(state.progress / 100, sym, state.time);
+
+          drawTransformBackground(sym, m.factor, state.time);
+          drawTransformTendrils(m, sym, state.time);
+          drawTransformHost(m, host);
+          drawTransformSymbiote(m, host, sym, state.time);
+          drawTransformParticles(m, sym, state.time);
+        } else if (state.tab === 'battle') {
+          renderBattleTab(dt, state.time);
+        } else {
+          renderQteTab(dt, state.time);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('load', () => {
+        initParticles();
+        initArena();
+        resizeCanvas();
+        syncUI();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>
